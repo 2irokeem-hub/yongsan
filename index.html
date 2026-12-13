@@ -3,22 +3,57 @@
 <head>
   <title>용산품질개선팀 출입공유</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1120" />
   <link rel="apple-touch-icon" sizes="180x180" href="./yongsan-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./yongsan-icon.png" />
   <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
+      --bg: #0b1120;
+      --header-bg: rgba(19, 28, 49, 0.92);
+      --card: #131c31;
+      --surface: #1b2640;
+      --surface-hover: #243254;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --line: #23304d;
+      --input-bg: #0f172a;
+      --input-border: #2c3c5e;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent-bg: rgba(59, 130, 246, 0.16);
+      --accent-text: #93c5fd;
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --success: #0d9488;
+      --success-hover: #0f766e;
+      --memo-bg: #0e1628;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    body.light {
       --bg: #f4f6f9;
+      --header-bg: rgba(255, 255, 255, 0.95);
       --card: #ffffff;
+      --surface: #e2e8f0;
+      --surface-hover: #cbd5e1;
       --text: #18202c;
       --muted: #5c677d;
       --line: #e2e8f0;
+      --input-bg: #ffffff;
+      --input-border: #cbd5e1;
       --primary: #1d4ed8;
       --primary-hover: #1e40af;
       --accent-bg: #eff6ff;
+      --accent-text: #1d4ed8;
       --danger: #dc2626;
+      --danger-bg: #fee2e2;
       --success: #0f766e;
+      --success-hover: #115e59;
+      --memo-bg: #f8fafc;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
     }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -26,102 +61,214 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
+      transition: background 0.2s ease, color 0.2s ease;
     }
+
     header {
-      background: var(--card);
+      background: var(--header-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
-      padding: 16px;
+      padding: 12px 16px;
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 20;
     }
     .wrap { max-width: 960px; margin: 0 auto; }
+
     .title-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
     }
-    h1 { margin: 0; font-size: 1.2rem; }
-    .sync-badge {
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #e2e8f0;
-      color: #334155;
-      display: inline-flex;
+    .title-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .header-right {
+      display: flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
+    }
+    .sync-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
     }
     .sync-badge.live {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+    }
+    body.light .sync-badge.live {
       background: #dcfce7;
       color: #166534;
     }
     .sync-badge.err {
-      background: #fee2e2;
-      color: #991b1b;
+      background: var(--danger-bg);
+      color: var(--danger);
     }
     .dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 999px;
       background: currentColor;
     }
-    .sub { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
+    .theme-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--line);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
     }
+    .theme-btn:hover { background: var(--surface-hover); }
+
+    /* 컴팩트 2단 검색 & 필터 영역 */
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .search-box {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+    .search-box input[type="search"] {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+    }
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .filter-row select {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+    }
+
+    /* 데이터 관리 드롭다운 */
+    .more-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+    .more-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      min-width: 165px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: var(--shadow);
+      z-index: 50;
+    }
+    .more-menu.open { display: flex; }
+    .more-menu button {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      border-radius: 7px;
+      font-weight: 600;
+    }
+    .more-menu button:hover {
+      background: var(--surface);
+    }
+
     input, select, textarea, button {
       font: inherit;
       border-radius: 8px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--input-border);
       padding: 9px 12px;
-      background: #fff;
+      background: var(--input-bg);
       color: var(--text);
     }
-    input[type="search"] { flex: 1 1 220px; }
+    input::placeholder, textarea::placeholder { color: var(--muted); }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
     button {
       cursor: pointer;
       border: none;
       font-weight: 600;
-      transition: background 0.15s ease;
+      transition: background 0.15s ease, transform 0.05s ease;
     }
-    .btn-primary { background: var(--primary); color: #fff; }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; white-space: nowrap; }
     .btn-primary:hover { background: var(--primary-hover); }
-    .btn-ghost { background: #e2e8f0; color: var(--text); }
-    .btn-ghost:hover { background: #cbd5e1; }
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    .btn-ghost:hover { background: var(--surface-hover); }
     .btn-call {
       background: var(--success);
       color: #fff;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
-      padding: 7px 11px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-weight: 700;
     }
-    .btn-sm { padding: 6px 10px; font-size: 0.82rem; border-radius: 7px; }
-    .btn-danger { background: #fee2e2; color: var(--danger); }
+    .btn-call:hover { background: var(--success-hover); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 7px; }
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid transparent;
+    }
 
-    main { padding: 16px; }
+    main { padding: 14px 16px 28px; }
     .stats {
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       color: var(--muted);
       margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
+      align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
       gap: 12px;
     }
     .item {
@@ -132,6 +279,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
     }
     .top-row {
       display: flex;
@@ -140,30 +288,32 @@
       gap: 8px;
     }
     .badge {
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 999px;
       background: var(--accent-bg);
-      color: var(--primary);
+      color: var(--accent-text);
       white-space: nowrap;
     }
     .badge.disaster {
-      background: #fef2f2;
-      color: #b91c1c;
+      background: var(--danger-bg);
+      color: var(--danger);
     }
-    .area { font-size: 0.8rem; color: var(--muted); }
-    .title { font-size: 1.02rem; font-weight: 700; margin: 2px 0 0; }
-    .phone { font-size: 1rem; font-weight: 700; color: #0f172a; }
+    .area { font-size: 0.78rem; color: var(--muted); }
+    .title { font-size: 1.02rem; font-weight: 700; margin: 2px 0 0; color: var(--text); }
+    .phone { font-size: 1rem; font-weight: 700; color: #60a5fa; letter-spacing: 0.01em; }
+    body.light .phone { color: #0f172a; }
     .addr {
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       color: var(--muted);
       word-break: break-all;
     }
     .memo {
-      font-size: 0.86rem;
-      color: #334155;
-      background: #f8fafc;
+      font-size: 0.85rem;
+      color: var(--text);
+      background: var(--memo-bg);
+      border: 1px solid var(--line);
       border-radius: 8px;
       padding: 8px 10px;
       white-space: pre-line;
@@ -180,18 +330,18 @@
       border-radius: 8px;
       border: 1px solid var(--line);
       cursor: zoom-in;
-      background: #f1f5f9;
+      background: var(--surface);
     }
-    .meta { font-size: 0.75rem; color: var(--muted); }
+    .meta { font-size: 0.74rem; color: var(--muted); }
     .actions {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
       margin-top: auto;
-      padding-top: 6px;
-      border-top: 1px solid #f1f5f9;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
     }
-    btn-map {
+    .btn-map {
       font: inherit;
       background: #fee500;
       color: #191919;
@@ -201,13 +351,14 @@
       align-items: center;
       padding: 6px 10px;
       border-radius: 7px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
     }
+
     .map-picker-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(2, 6, 23, 0.72);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -217,19 +368,20 @@
     .map-picker-box {
       width: 100%;
       max-width: 320px;
-      background: #fff;
+      background: var(--card);
+      border: 1px solid var(--line);
       border-radius: 14px;
       padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      box-shadow: var(--shadow);
     }
     .map-picker-title {
       margin: 0;
       font-size: 1rem;
       font-weight: 700;
-      color: #0f172a;
+      color: var(--text);
     }
     .map-choice-kakao {
       background: #fee500;
@@ -252,8 +404,8 @@
       text-align: center;
     }
     .map-choice-cancel {
-      background: #e2e8f0;
-      color: #334155;
+      background: var(--surface);
+      color: var(--text);
       padding: 9px 12px;
       border-radius: 9px;
       font-size: 0.88rem;
@@ -261,22 +413,24 @@
     }
 
     dialog {
-      border: none;
+      border: 1px solid var(--line);
       border-radius: 14px;
       padding: 0;
       max-width: 480px;
       width: calc(100% - 24px);
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      background: var(--card);
+      color: var(--text);
+      box-shadow: var(--shadow);
     }
-    dialog::backdrop { background: rgba(15, 23, 42, 0.55); }
+    dialog::backdrop { background: rgba(2, 6, 23, 0.72); }
     .modal-body { padding: 18px; display: flex; flex-direction: column; gap: 10px; max-height: 80vh; overflow-y: auto; }
-    .modal-body h2 { margin: 0 0 4px; font-size: 1.1rem; }
-    label { font-size: 0.82rem; font-weight: 600; color: #334155; display: flex; flex-direction: column; gap: 4px; }
+    .modal-body h2 { margin: 0 0 4px; font-size: 1.08rem; color: var(--text); }
+    label { font-size: 0.82rem; font-weight: 600; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
     .photo-box {
-      border: 1px dashed #94a3b8;
+      border: 1px dashed var(--input-border);
       border-radius: 10px;
       padding: 10px;
-      background: #f8fafc;
+      background: var(--memo-bg);
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -304,7 +458,7 @@
       height: 100%;
       object-fit: cover;
       border-radius: 8px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--input-border);
     }
     .preview-del {
       position: absolute;
@@ -314,7 +468,7 @@
       height: 22px;
       padding: 0;
       border-radius: 999px;
-      background: var(--danger);
+      background: #dc2626;
       color: #fff;
       font-size: 0.75rem;
       line-height: 22px;
@@ -325,13 +479,13 @@
       justify-content: flex-end;
       gap: 8px;
       padding: 12px 18px;
-      background: #f8fafc;
+      background: var(--memo-bg);
       border-top: 1px solid var(--line);
     }
     #viewerDialog {
       max-width: 92vw;
       width: auto;
-      background: #0f172a;
+      background: #020617;
       color: #fff;
     }
     .viewer-wrap {
@@ -351,7 +505,7 @@
       text-align: center;
       padding: 40px 16px;
       background: var(--card);
-      border: 1px dashed #cbd5e1;
+      border: 1px dashed var(--line);
       border-radius: 12px;
       color: var(--muted);
     }
@@ -362,12 +516,23 @@
   <header>
     <div class="wrap">
       <div class="title-bar">
-        <h1>용산품질개선팀 출입공유</h1>
-        <span id="syncBadge" class="sync-badge"><span class="dot"></span><span id="syncText">Firebase 연결 중...</span></span>
+        <div class="title-left">
+          <h1>용산품질개선팀 출입공유</h1>
+        </div>
+        <div class="header-right">
+          <span id="syncBadge" class="sync-badge"><span class="dot"></span><span id="syncText">연결 중...</span></span>
+          <button type="button" class="theme-btn" id="themeToggleBtn" title="화면 테마 전환">☀️ 라이트</button>
+        </div>
       </div>
-      <div class="sub">건물명·동명·권역·번호·출입메모·현장사진 검색 및 실시간 팀 공유</div>
-      <div class="toolbar">
-        <input id="q" type="search" placeholder="건물명, 동명(예: 상암, 한남, 신당), 전화번호, 출입 메모 검색..." />
+
+      <div class="search-row">
+        <div class="search-box">
+          <input id="q" type="search" placeholder="건물명, 동명(상암, 한남), 전화번호, 출입 메모 검색..." />
+        </div>
+        <button class="btn-primary" id="addBtn">+ 추가</button>
+      </div>
+
+      <div class="filter-row">
         <select id="areaFilter"><option value="">전체 권역</option></select>
         <select id="typeFilter">
           <option value="">전체 구분</option>
@@ -375,14 +540,18 @@
           <option value="관리사무소">관리사무소</option>
           <option value="경비실">경비실</option>
         </select>
-        <button class="btn-primary" id="addBtn">+ 연락처 추가</button>
-        <button class="btn-ghost" id="syncNowBtn">새로고침</button>
-        <button class="btn-ghost" id="exportCsvBtn">CSV 내보내기</button>
-        <button class="btn-ghost" id="exportJsonBtn">JSON 백업</button>
-        <button class="btn-ghost" id="importExcelBtn">엑셀 업로드</button>
-        <input id="excelFile" type="file" accept=".xlsx,.xls,.csv" hidden />
-        <button class="btn-ghost" id="importJsonBtn">JSON 불러오기</button>
-        <input id="jsonFile" type="file" accept=".json" hidden />
+        <div class="more-wrap">
+          <button type="button" class="btn-ghost btn-sm" id="moreMenuBtn">관리 ▾</button>
+          <div class="more-menu" id="moreMenu">
+            <button type="button" id="syncNowBtn">🔄 실시간 새로고침</button>
+            <button type="button" id="exportCsvBtn">📄 CSV 내보내기</button>
+            <button type="button" id="exportJsonBtn">💾 JSON 백업</button>
+            <button type="button" id="importExcelBtn">📊 엑셀 업로드</button>
+            <button type="button" id="importJsonBtn">📂 JSON 불러오기</button>
+          </div>
+          <input id="excelFile" type="file" accept=".xlsx,.xls,.csv" hidden />
+          <input id="jsonFile" type="file" accept=".json" hidden />
+        </div>
       </div>
     </div>
   </header>
@@ -391,7 +560,7 @@
     <div class="wrap">
       <div class="stats">
         <span id="countText">총 0건</span>
-        <span>수정·추가 시 팀원 화면에 실시간 자동 반영됩니다 (경로: /yongsan_access_share)</span>
+        <span>실시간 팀 공유 (/yongsan_access_share)</span>
       </div>
       <div id="list" class="grid"></div>
     </div>
@@ -425,7 +594,7 @@
           <textarea name="memo" rows="3" placeholder="예: 지하 1층 방재실, 출입증 수령 후 옥상/통신실 이동"></textarea>
         </label>
         <div>
-          <span style="font-size:0.82rem;font-weight:600;color:#334155;display:block;margin-bottom:4px;">현장 / 출입구 사진 첨부</span>
+          <span style="font-size:0.82rem;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">현장 / 출입구 사진 첨부</span>
           <div class="photo-box">
             <div class="photo-controls">
               <button type="button" class="btn-sm btn-ghost" id="pickPhotoBtn">+ 사진 선택 / 촬영</button>
@@ -475,2817 +644,189 @@
     const FIREBASE_DB_URL = "https://yongsan-gongyou-default-rtdb.firebaseio.com";
     const DB_ROOT_PATH = "yongsan_access_share";
     const CACHE_KEY = "yongsan_quality_access_cache_v3";
+    const THEME_KEY = "yongsan_quality_theme_v1";
+
+    // 테마 초기화 (기본 다크모드)
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    function applyTheme(mode) {
+      if (mode === "light") {
+        document.body.classList.add("light");
+        themeToggleBtn.textContent = "🌙 다크";
+        document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#ffffff");
+      } else {
+        document.body.classList.remove("light");
+        themeToggleBtn.textContent = "☀️ 라이트";
+        document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#0b1120");
+      }
+      try { localStorage.setItem(THEME_KEY, mode); } catch {}
+    }
+    const savedTheme = (() => { try { return localStorage.getItem(THEME_KEY); } catch { return null; } })();
+    applyTheme(savedTheme === "light" ? "light" : "dark");
+    themeToggleBtn.addEventListener("click", () => {
+      const isLight = document.body.classList.contains("light");
+      applyTheme(isLight ? "dark" : "light");
+    });
+
+    // 관리 드롭다운 토글
+    const moreMenuBtn = document.getElementById("moreMenuBtn");
+    const moreMenu = document.getElementById("moreMenu");
+    moreMenuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      moreMenu.classList.toggle("open");
+    });
+    moreMenu.addEventListener("click", () => moreMenu.classList.remove("open"));
+    document.addEventListener("click", () => moreMenu.classList.remove("open"));
 
     const initialData = [
-  {
-    "id": "169b14ae-978c-46d7-9d38-abdb5abc4071",
-    "area": "마포구",
-    "building": "사보이시티디엠씨관리단",
-    "type": "관리사무소",
-    "phone": "02-376-7990",
-    "memo": "상암동 1597 (월드컵북로54길 17) 빌딩/상가 관리",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "d9b0e378-9069-4608-86d1-b9c8c51c32ae",
-    "area": "마포구",
-    "building": "제일빌딩자치관리위원회",
-    "type": "관리사무소",
-    "phone": "02-718-4000",
-    "memo": "공덕동 256-13 (만리재로 15) 빌딩 관리",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "c68a7575-fd2b-4478-938a-e39aebe69a92",
-    "area": "마포구",
-    "building": "성지빌딩관리위원회",
-    "type": "관리사무소",
-    "phone": "02-716-4394",
-    "memo": "큰우물로 75 빌딩 관리사무소",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "6fc7fade-3969-4ff0-b704-478fd93048a0",
-    "area": "마포구",
-    "building": "서울마포소방서",
-    "type": "방재실",
-    "phone": "02-6981-7874",
-    "memo": "창전로 76 (관할 소방서)",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "5fdf05a7-cc6f-496c-9555-bb53429480a3",
-    "area": "마포구",
-    "building": "마포구시설관리공단 사업관리실",
-    "type": "관리사무소",
-    "phone": "02-300-5050",
-    "memo": "공단 사업관리실",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "a7650642-4f55-4af7-ac35-a8b7d722281b",
-    "area": "마포구",
-    "building": "메세나폴리스",
-    "type": "관리사무소",
-    "phone": "02-334-8181",
-    "memo": "서교동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "e512a5c5-f3f9-45a5-9716-a20e96db7c61",
-    "area": "마포구",
-    "building": "효성해링턴타워",
-    "type": "관리사무소",
-    "phone": "02-335-2203",
-    "memo": "서교동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "c778724e-5d89-4229-a643-241a82076cbd",
-    "area": "마포구",
-    "building": "서교동 대우미래사랑",
-    "type": "관리사무소",
-    "phone": "02-322-4531",
-    "memo": "서교동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "bfa331dd-ec25-4c3c-b78b-1f065d627aa6",
-    "area": "마포구",
-    "building": "서교 푸르지오",
-    "type": "관리사무소",
-    "phone": "02-3141-5588",
-    "memo": "서교동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "47ff582e-0569-4445-91e9-6441757eda07",
-    "area": "마포구",
-    "building": "SH성산",
-    "type": "관리사무소",
-    "phone": "02-375-0332",
-    "memo": "성산동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "031254cb-56ff-497e-8c51-de263633d37b",
-    "area": "마포구",
-    "building": "서울가좌행복주택",
-    "type": "관리사무소",
-    "phone": "02-302-9472",
-    "memo": "성산동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "ae6af271-efd6-48c3-accb-251e8c42c6fc",
-    "area": "마포구",
-    "building": "성산1차 풍림",
-    "type": "관리사무소",
-    "phone": "02-307-1062",
-    "memo": "성산동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "7d3e48ee-3dad-4632-9327-05dd0d505c00",
-    "area": "마포구",
-    "building": "성산2차 이편한세상",
-    "type": "관리사무소",
-    "phone": "02-372-1437",
-    "memo": "성산동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "f939af53-98b0-48b8-b0fa-d28b8d7f6796",
-    "area": "마포구",
-    "building": "성산 시영",
-    "type": "관리사무소",
-    "phone": "02-374-3863",
-    "memo": "성산동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "b26c8ca0-b170-4f6f-9939-d6cec3303601",
-    "area": "마포구",
-    "building": "성산 월드타운대림",
-    "type": "관리사무소",
-    "phone": "02-302-2053",
-    "memo": "성산동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "bc1444e1-fead-4693-8769-b9e6931f5073",
-    "area": "마포구",
-    "building": "월드컵 아이파크1단지",
-    "type": "관리사무소",
-    "phone": "02-373-6100",
-    "memo": "성산동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "508ec475-a640-40cd-8bb9-0682f2f9e399",
-    "area": "마포구",
-    "building": "공덕아이파크",
-    "type": "관리사무소",
-    "phone": "02-701-7833",
-    "memo": "신공덕동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "df9ac707-e615-44cd-a66b-07d1a73ff458",
-    "area": "마포구",
-    "building": "대우페트로디오빌",
-    "type": "관리사무소",
-    "phone": "02-3276-8200",
-    "memo": "신공덕동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "a932bd0f-cb3c-4f72-b258-c22f39a345b7",
-    "area": "마포구",
-    "building": "마포펜트라우스",
-    "type": "관리사무소",
-    "phone": "02-711-8366",
-    "memo": "신공덕동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "99f6124d-b536-4484-8a2b-c5bc74347209",
-    "area": "마포구",
-    "building": "브라운스톤 공덕",
-    "type": "관리사무소",
-    "phone": "02-701-1218",
-    "memo": "신공덕동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "0a0d1b71-e6d1-4d05-b15b-5de7976ef228",
-    "area": "마포구",
-    "building": "신공덕2 삼성래미안제2",
-    "type": "관리사무소",
-    "phone": "02-718-9748",
-    "memo": "신공덕동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "463038fb-842d-4230-a52b-fab62a06ce4a",
-    "area": "마포구",
-    "building": "신공덕2차 삼성래미안",
-    "type": "관리사무소",
-    "phone": "02-3274-0513",
-    "memo": "신공덕동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "bd2d5d49-251a-4722-a2da-169afb24eea0",
-    "area": "마포구",
-    "building": "신공덕3차 삼성래미안",
-    "type": "관리사무소",
-    "phone": "02-701-5478",
-    "memo": "신공덕동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "7df70e06-6712-4fee-82cb-952501b65c10",
-    "area": "마포구",
-    "building": "신공덕 이편한세상",
-    "type": "관리사무소",
-    "phone": "02-701-2933",
-    "memo": "신공덕동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "e1472455-ee54-4456-8dc1-de4f6fd61eeb",
-    "area": "마포구",
-    "building": "신공덕 삼성1차",
-    "type": "관리사무소",
-    "phone": "02-713-1449",
-    "memo": "신공덕동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "2330ba81-a20a-4994-8f5e-3ea985bfb344",
-    "area": "마포구",
-    "building": "신공덕 삼성임대",
-    "type": "관리사무소",
-    "phone": "02-703-8120",
-    "memo": "신공덕동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "438786f3-9a0e-461b-a689-1cf174d22e9c",
-    "area": "마포구",
-    "building": "월드마크마포",
-    "type": "관리사무소",
-    "phone": "02-707-2790",
-    "memo": "신공덕동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "07d6bdb9-d8a2-40c9-859e-7d6f27dd40a4",
-    "area": "마포구",
-    "building": "대원칸타빌",
-    "type": "관리사무소",
-    "phone": "02-3273-7615",
-    "memo": "신수동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "05bef0c9-431e-463b-8495-e0faced3ecfb",
-    "area": "마포구",
-    "building": "마포경남아너스빌",
-    "type": "관리사무소",
-    "phone": "02-712-5412",
-    "memo": "신수동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "c76f9b73-2132-4ff0-bd77-3a6914bb92c3",
-    "area": "마포구",
-    "building": "마포신촌삼익",
-    "type": "관리사무소",
-    "phone": "02-714-2976",
-    "memo": "신수동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "c1dc1a64-d779-48f7-8fc1-fd8e1d4ff97c",
-    "area": "마포구",
-    "building": "밤섬경남아너스빌",
-    "type": "관리사무소",
-    "phone": "02-714-3342",
-    "memo": "신수동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "2ed8a629-718a-4522-9a0e-f1adfe90637d",
-    "area": "마포구",
-    "building": "신수성원",
-    "type": "관리사무소",
-    "phone": "02-712-8490",
-    "memo": "신수동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "45bc8ce0-75b3-4846-9a4c-759f69c4df62",
-    "area": "마포구",
-    "building": "신수세양청마루",
-    "type": "관리사무소",
-    "phone": "02-711-6502",
-    "memo": "신수동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "d591314a-6319-47e8-a7c2-0a4dac0db362",
-    "area": "마포구",
-    "building": "신수현대",
-    "type": "관리사무소",
-    "phone": "02-718-7261",
-    "memo": "신수동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "1cfccb3a-cca7-49fa-9390-39f2555422c2",
-    "area": "마포구",
-    "building": "신촌숲 아이파크",
-    "type": "관리사무소",
-    "phone": "02-3275-2337",
-    "memo": "신수동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "87863af3-b9d4-49aa-8179-a95029c2d9d9",
-    "area": "마포구",
-    "building": "서강GS",
-    "type": "관리사무소",
-    "phone": "02-712-6853",
-    "memo": "신정동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "93694bfb-8944-4218-8433-2ec7a535c67e",
-    "area": "마포구",
-    "building": "공덕자이",
-    "type": "관리사무소",
-    "phone": "02-313-7870",
-    "memo": "아현동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "1d31e690-f23b-4141-86bf-bdeb7ce37526",
-    "area": "마포구",
-    "building": "공덕자이임대",
-    "type": "관리사무소",
-    "phone": "02-362-8400",
-    "memo": "아현동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "0624db0f-4651-4d40-902c-d97a8477aa0a",
-    "area": "마포구",
-    "building": "마포래미안푸르지오",
-    "type": "관리사무소",
-    "phone": "02-362-9804",
-    "memo": "아현동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "c75c05bf-05cd-4d2d-88aa-d0370793d943",
-    "area": "마포구",
-    "building": "마포트라팰리스2차",
-    "type": "관리사무소",
-    "phone": "02-393-0312",
-    "memo": "아현동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "27c3afb7-0a25-4937-a58f-708dc1ebbdda",
-    "area": "마포구",
-    "building": "서서울삼성",
-    "type": "관리사무소",
-    "phone": "02-363-1644",
-    "memo": "아현동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "71f22488-1aee-40ac-8e86-9cecf54c0df6",
-    "area": "마포구",
-    "building": "아현아이파크",
-    "type": "관리사무소",
-    "phone": "02-392-0226",
-    "memo": "아현동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "b15e6d24-344b-4b0e-88ce-9496a66b1dd4",
-    "area": "마포구",
-    "building": "대명비발디",
-    "type": "관리사무소",
-    "phone": "02-322-7010",
-    "memo": "연남동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "1c3a3f76-36f6-4efe-88c8-6a507a8de3b2",
-    "area": "마포구",
-    "building": "코오롱하늘채",
-    "type": "관리사무소",
-    "phone": "02-337-9425",
-    "memo": "연남동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "804f96e9-33e8-4c5a-b824-7239ca83a87d",
-    "area": "마포구",
-    "building": "마포자이3차",
-    "type": "관리사무소",
-    "phone": "02-3275-2126",
-    "memo": "염리동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "ec41330e-e7f1-41a9-8858-d0ca3cd674fd",
-    "area": "마포구",
-    "building": "마포자이",
-    "type": "관리사무소",
-    "phone": "02-3275-3925",
-    "memo": "염리동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "038ae25d-d7de-4b8d-ab14-3ff6f530e1c1",
-    "area": "마포구",
-    "building": "마포프레스티지자이",
-    "type": "관리사무소",
-    "phone": "02-6953-5996",
-    "memo": "염리동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "c1a86dae-ae93-4ba6-b2d9-29715db45081",
-    "area": "마포구",
-    "building": "염리동 세양청마루",
-    "type": "관리사무소",
-    "phone": "02-711-0593",
-    "memo": "염리동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "6fe7265a-35f1-4402-8deb-56f59123231c",
-    "area": "마포구",
-    "building": "염리삼성래미안",
-    "type": "관리사무소",
-    "phone": "02-711-6316",
-    "memo": "염리동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "e47ee448-023d-47af-932d-0837630c60c3",
-    "area": "마포구",
-    "building": "염리상록",
-    "type": "관리사무소",
-    "phone": "02-3272-8476",
-    "memo": "염리동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "8875e757-9272-49b6-87b8-f04b58ead041",
-    "area": "마포구",
-    "building": "이편한세상 마포리버파크",
-    "type": "관리사무소",
-    "phone": "02-706-1120",
-    "memo": "용강동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "e9f6614f-bcda-44f3-8d7e-5482534b340f",
-    "area": "마포구",
-    "building": "래미안 마포리버웰",
-    "type": "관리사무소",
-    "phone": "02-704-6112",
-    "memo": "용강동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "ee6969f6-a706-4a48-a26f-60093157a1c3",
-    "area": "마포구",
-    "building": "래미안용강",
-    "type": "관리사무소",
-    "phone": "02-6394-3366",
-    "memo": "용강동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "4524139b-1b28-4a39-9f18-a0f88fdab182",
-    "area": "마포구",
-    "building": "공덕2삼성임대",
-    "type": "관리사무소",
-    "phone": "02-719-6430",
-    "memo": "공덕동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "35e4c826-4164-40da-ae26-d56d582df232",
-    "area": "마포구",
-    "building": "공덕SK리더스뷰1단지",
-    "type": "관리사무소",
-    "phone": "02-711-3850",
-    "memo": "공덕동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "406c383b-0df6-4427-bf3a-a573cc51f4b7",
-    "area": "마포구",
-    "building": "공덕SK리더스뷰2단지",
-    "type": "관리사무소",
-    "phone": "02-718-3850",
-    "memo": "공덕동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "a2170a90-61db-4b89-9a26-9041f0da4657",
-    "area": "마포구",
-    "building": "공덕래미안5차",
-    "type": "관리사무소",
-    "phone": "02-701-9116",
-    "memo": "공덕동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "831e1d71-8826-49a8-962f-e61f75219f65",
-    "area": "마포구",
-    "building": "공덕 삼성래미안3차",
-    "type": "관리사무소",
-    "phone": "02-704-8270",
-    "memo": "공덕동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "ec7327b1-3007-411a-ac08-26a82da3b7f3",
-    "area": "마포구",
-    "building": "공덕 삼성",
-    "type": "관리사무소",
-    "phone": "02-3272-0290",
-    "memo": "공덕동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "6b8663ae-5a25-409d-a825-8a1b79f15901",
-    "area": "마포구",
-    "building": "공덕 삼성임대",
-    "type": "관리사무소",
-    "phone": "02-3275-2597",
-    "memo": "공덕동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "e28eb7fc-c851-4017-85b1-deff1ed0cd0e",
-    "area": "마포구",
-    "building": "공덕 파크자이",
-    "type": "관리사무소",
-    "phone": "02-701-0855",
-    "memo": "공덕동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "2d44e957-2e67-40f6-879f-3a90aea47cf3",
-    "area": "마포구",
-    "building": "공덕 한화꿈에그린",
-    "type": "관리사무소",
-    "phone": "02-714-7633",
-    "memo": "공덕동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "099ae3d9-884d-4040-a3b3-7f9cc15f5a06",
-    "area": "마포구",
-    "building": "공덕 현대",
-    "type": "관리사무소",
-    "phone": "02-717-8181",
-    "memo": "공덕동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "c6353d09-0871-425d-a93e-77d4cf8e4062",
-    "area": "마포구",
-    "building": "마포현대",
-    "type": "관리사무소",
-    "phone": "02-718-7788",
-    "memo": "공덕동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "db3c7d0b-1245-4ab4-b5c2-f3343eb0e438",
-    "area": "마포구",
-    "building": "삼성 래미안 공덕2차",
-    "type": "관리사무소",
-    "phone": "02-719-4924",
-    "memo": "공덕동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "67564416-e52e-4654-9388-a4a4afd8de3c",
-    "area": "마포구",
-    "building": "삼성래미안 공덕4차",
-    "type": "관리사무소",
-    "phone": "02-717-5041",
-    "memo": "공덕동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "501943f4-f57f-44c3-a47b-d8c6daef7368",
-    "area": "마포구",
-    "building": "신촌포스빌",
-    "type": "관리사무소",
-    "phone": "02-706-7241",
-    "memo": "노고산동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "412f4625-4fba-46e7-962e-831c8f15542d",
-    "area": "마포구",
-    "building": "동양엔파크",
-    "type": "관리사무소",
-    "phone": "02-701-3261",
-    "memo": "대흥동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "5a18ff90-67d8-4d76-b839-dd9499eb8f5e",
-    "area": "마포구",
-    "building": "마포자이2차",
-    "type": "관리사무소",
-    "phone": "02-703-9991",
-    "memo": "대흥동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "83a5087d-a328-4959-802b-e1d60d68f836",
-    "area": "마포구",
-    "building": "마포태영",
-    "type": "관리사무소",
-    "phone": "02-3275-7100",
-    "memo": "대흥동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "1a44a155-6486-4700-b75d-b5274a008871",
-    "area": "마포구",
-    "building": "마포태영제2",
-    "type": "관리사무소",
-    "phone": "02-718-6942",
-    "memo": "대흥동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "2b0a809c-341f-4ee7-ba11-a4a77210df88",
-    "area": "마포구",
-    "building": "서희스타힐스",
-    "type": "관리사무소",
-    "phone": "02-717-9697",
-    "memo": "대흥동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "abb7c303-427b-4acd-ba25-50ded1c27ffe",
-    "area": "마포구",
-    "building": "신촌그랑자이",
-    "type": "관리사무소",
-    "phone": "02-3275-1905",
-    "memo": "대흥동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "aa885776-0846-4ebe-94bc-d366af7df6b5",
-    "area": "마포구",
-    "building": "도화 현대1차",
-    "type": "관리사무소",
-    "phone": "02-702-7559",
-    "memo": "도화동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "e0dc4609-bb10-4bc3-92cf-23466c7aee7a",
-    "area": "마포구",
-    "building": "도화 현대2차",
-    "type": "관리사무소",
-    "phone": "02-3275-1972",
-    "memo": "도화동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "5747225f-35ef-4d1c-abb2-36a0e1c9ee7a",
-    "area": "마포구",
-    "building": "도화 현대",
-    "type": "관리사무소",
-    "phone": "02-719-2449",
-    "memo": "도화동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "592b302a-9870-43d4-ae75-09c5360f7ca3",
-    "area": "마포구",
-    "building": "도화 현대홈타운",
-    "type": "관리사무소",
-    "phone": "02-3272-0501",
-    "memo": "도화동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "ffd10ea8-27a5-48df-becf-3292304c8737",
-    "area": "마포구",
-    "building": "마포 도화우성",
-    "type": "관리사무소",
-    "phone": "02-701-4623",
-    "memo": "도화동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "f0c9c0ef-a5cd-4d1d-83ba-27cf6b21e18e",
-    "area": "마포구",
-    "building": "마포 동원베네스트",
-    "type": "관리사무소",
-    "phone": "02-713-1123",
-    "memo": "도화동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "2472925a-b4b1-448e-9bd3-162f3e80ef48",
-    "area": "마포구",
-    "building": "마포 삼성",
-    "type": "관리사무소",
-    "phone": "02-717-0791",
-    "memo": "도화동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "d89fd061-72bd-4392-8fc5-287389975bcc",
-    "area": "마포구",
-    "building": "마포 한화 오벨리스크",
-    "type": "관리사무소",
-    "phone": "02-717-9352",
-    "memo": "도화동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "8fa2ff39-9204-4cdc-b560-42ad95a6b2b8",
-    "area": "마포구",
-    "building": "마포 보성",
-    "type": "관리사무소",
-    "phone": "02-3274-0223",
-    "memo": "마포동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "139d4450-a41a-4896-a099-c6d2f350e277",
-    "area": "마포구",
-    "building": "마포 쌍용황금",
-    "type": "관리사무소",
-    "phone": "02-717-2563",
-    "memo": "마포동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "3ee30784-f37d-4645-85df-7f5ed7934f7b",
-    "area": "마포구",
-    "building": "마포 영화블렌하임",
-    "type": "관리사무소",
-    "phone": "02-333-4801",
-    "memo": "망원동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "50f5ce28-2869-4f8e-922b-a7edf4c81ecf",
-    "area": "마포구",
-    "building": "마포한강 아이파크",
-    "type": "관리사무소",
-    "phone": "02-322-7510",
-    "memo": "망원동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "e85d30c6-896e-4281-ac9a-6d833b94810a",
-    "area": "마포구",
-    "building": "망원1차 대림",
-    "type": "관리사무소",
-    "phone": "02-314-0631",
-    "memo": "망원동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "c2eaed28-0ce5-4009-8936-2feba62251e3",
-    "area": "마포구",
-    "building": "망원2차 대림",
-    "type": "관리사무소",
-    "phone": "02-334-1904",
-    "memo": "망원동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "e3760271-0579-44ab-a854-c2574c637fdf",
-    "area": "마포구",
-    "building": "망원 휴먼빌",
-    "type": "관리사무소",
-    "phone": "02-3143-6815",
-    "memo": "망원동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "7c71574f-fd95-41df-b17c-57ddde27df38",
-    "area": "마포구",
-    "building": "래미안밤섬리베뉴2",
-    "type": "관리사무소",
-    "phone": "02-334-5668",
-    "memo": "상수동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "c24eb601-d131-4e99-8503-2c6756ba9f86",
-    "area": "마포구",
-    "building": "래미안밤섬리베뉴1",
-    "type": "관리사무소",
-    "phone": "02-334-5601",
-    "memo": "상수동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "b35b3977-a604-4876-a2c1-540ac37c6bcd",
-    "area": "마포구",
-    "building": "상수두산위브",
-    "type": "관리사무소",
-    "phone": "02-322-0675",
-    "memo": "상수동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "553eaef8-1590-4775-b6a5-adf403a58e71",
-    "area": "마포구",
-    "building": "상암월드컵1단지",
-    "type": "관리사무소",
-    "phone": "02-307-6941",
-    "memo": "상암동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "40db4b43-e510-49e4-9b12-132cbae7a7aa",
-    "area": "마포구",
-    "building": "상암월드컵파크2단지",
-    "type": "관리사무소",
-    "phone": "02-302-4240",
-    "memo": "상암동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "344ad108-1693-4e30-84f1-f34dafb42de4",
-    "area": "마포구",
-    "building": "상암월드컵파크3단지",
-    "type": "관리사무소",
-    "phone": "02-305-9757",
-    "memo": "상암동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "037d9768-4815-49dc-8aec-5867f73ca1b4",
-    "area": "마포구",
-    "building": "상암월드컵파크4단지",
-    "type": "관리사무소",
-    "phone": "02-302-0104",
-    "memo": "상암동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "e0abb446-97f0-4619-98eb-6fff1efb0787",
-    "area": "마포구",
-    "building": "상암월드컵파크5단지",
-    "type": "관리사무소",
-    "phone": "02-302-0912",
-    "memo": "상암동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "da33b501-9cf3-4753-b80c-655b7b221804",
-    "area": "마포구",
-    "building": "상암월드컵파크6단지",
-    "type": "관리사무소",
-    "phone": "02-302-0718",
-    "memo": "상암동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "43a6f111-e7f9-4f64-87b3-5511f9ccf1a2",
-    "area": "마포구",
-    "building": "상암월드컵파크7단지",
-    "type": "관리사무소",
-    "phone": "02-374-9583",
-    "memo": "상암동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "3f3d3493-aaf4-439f-b362-ee31ff63a9bd",
-    "area": "마포구",
-    "building": "상암월드컵파크8단지",
-    "type": "관리사무소",
-    "phone": "02-309-0288",
-    "memo": "상암동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "816b8294-0962-4b85-99b9-7cba1a2ea380",
-    "area": "마포구",
-    "building": "상암월드컵파크9단지",
-    "type": "관리사무소",
-    "phone": "02-302-3396",
-    "memo": "상암동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "3903fb2d-4d67-4a36-af47-bfab456ddf31",
-    "area": "마포구",
-    "building": "상암월드컵파크10단지",
-    "type": "관리사무소",
-    "phone": "02-302-5921",
-    "memo": "상암동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "3dab520a-5c84-4d8a-920a-de9b3301d0a7",
-    "area": "마포구",
-    "building": "상암월드컵파크11단지",
-    "type": "관리사무소",
-    "phone": "02-302-5930",
-    "memo": "상암동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "d9ff4f38-ffd1-49d3-860a-46fbb1fd5875",
-    "area": "마포구",
-    "building": "상암월드컵파크12단지",
-    "type": "관리사무소",
-    "phone": "02-302-3397",
-    "memo": "상암동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "be1660e0-2517-4c1b-ae7e-f21d13361aeb",
-    "area": "마포구",
-    "building": "상암휴먼시아1단지",
-    "type": "관리사무소",
-    "phone": "02-307-2365",
-    "memo": "상암동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "a8424745-3bb7-43dd-b0f1-94df442fa3f3",
-    "area": "마포구",
-    "building": "상암휴먼시아2단지",
-    "type": "관리사무소",
-    "phone": "02-302-4530",
-    "memo": "상암동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "4246b4df-6172-4646-a825-f7428d9cb208",
-    "area": "마포구",
-    "building": "DMC마포청구",
-    "type": "관리사무소",
-    "phone": "02-373-9403",
-    "memo": "중동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "a87c036e-f6fb-43c7-995d-146570f78321",
-    "area": "마포구",
-    "building": "건영월드컵",
-    "type": "관리사무소",
-    "phone": "02-302-6383",
-    "memo": "중동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "59505d62-6fc9-40cb-9bcf-ab4ce62d49ec",
-    "area": "마포구",
-    "building": "마포중동현대",
-    "type": "관리사무소",
-    "phone": "02-375-0417",
-    "memo": "중동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "02d54324-accb-4a8d-b4b8-0c14608fc128",
-    "area": "마포구",
-    "building": "성산2차현대",
-    "type": "관리사무소",
-    "phone": "02-306-7635",
-    "memo": "중동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "429a6989-647e-433a-b319-f539bf92a355",
-    "area": "마포구",
-    "building": "월드컵참누리",
-    "type": "관리사무소",
-    "phone": "02-375-5145",
-    "memo": "중동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "118fd085-3bd2-4f0f-abf3-1ceaac7fc775",
-    "area": "마포구",
-    "building": "중동계룡",
-    "type": "관리사무소",
-    "phone": "02-374-1329",
-    "memo": "중동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "9e6a03c6-21b5-4abb-961e-7cafb7015dcb",
-    "area": "마포구",
-    "building": "마포웨스트리버 태영데시앙",
-    "type": "관리사무소",
-    "phone": "02-326-3300",
-    "memo": "창전동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "91810d29-2c4d-4feb-9124-e0763e9c2daf",
-    "area": "마포구",
-    "building": "서강쌍용예가",
-    "type": "관리사무소",
-    "phone": "02-333-5007",
-    "memo": "창전동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "a6f77962-678d-4f0f-9ba4-47d4b99e906d",
-    "area": "마포구",
-    "building": "서강한화 오벨리스크 스위트",
-    "type": "관리사무소",
-    "phone": "02-322-5414",
-    "memo": "창전동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "6d47dee6-965a-4866-a56f-9a325461b8a6",
-    "area": "마포구",
-    "building": "서강해모로",
-    "type": "관리사무소",
-    "phone": "02-338-8016",
-    "memo": "창전동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "a97e59e8-5c3f-4e07-9bf7-7c85bf1ae28e",
-    "area": "마포구",
-    "building": "신촌금호",
-    "type": "관리사무소",
-    "phone": "02-322-1437",
-    "memo": "창전동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "4c5f12db-74d0-442a-92ce-aca84beaa54a",
-    "area": "마포구",
-    "building": "신촌태영데시앙",
-    "type": "관리사무소",
-    "phone": "02-332-8977",
-    "memo": "창전동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "bd22aeb8-f513-49c5-b725-2c4a1d71fafe",
-    "area": "마포구",
-    "building": "이랜드PEER 신촌 청년주택",
-    "type": "관리사무소",
-    "phone": "02-325-7778",
-    "memo": "창전동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "33954035-36a0-45d4-8dbb-0d2fdbddcab9",
-    "area": "마포구",
-    "building": "창전삼성",
-    "type": "관리사무소",
-    "phone": "02-3142-5570",
-    "memo": "창전동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "25d0cc1b-b387-4655-89f6-0448b4775636",
-    "area": "마포구",
-    "building": "창전삼성임대",
-    "type": "관리사무소",
-    "phone": "02-3142-8913",
-    "memo": "창전동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "37b7f275-ed32-4e41-bdaf-1a32f3ad858c",
-    "area": "마포구",
-    "building": "창전현대홈타운",
-    "type": "관리사무소",
-    "phone": "02-323-0954",
-    "memo": "창전동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "2518b697-73bc-4920-ba84-82ba4bd5dc94",
-    "area": "마포구",
-    "building": "토정한강삼성",
-    "type": "관리사무소",
-    "phone": "02-711-9034",
-    "memo": "토정동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "425a956f-7635-4ddc-8ac5-c47bffb6b40c",
-    "area": "마포구",
-    "building": "한강밤섬자이",
-    "type": "관리사무소",
-    "phone": "02-6326-9660",
-    "memo": "하중동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "081926bc-28a4-4803-b048-62c0eb97ece8",
-    "area": "마포구",
-    "building": "마포한강2차푸르지오",
-    "type": "관리사무소",
-    "phone": "02-323-2107",
-    "memo": "합정동 (월드컵로3길 14)",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "5ded55e6-efe9-475b-a47a-3ce978a7aabe",
-    "area": "마포구",
-    "building": "마포한강푸르지오",
-    "type": "관리사무소",
-    "phone": "02-323-2131",
-    "memo": "합정동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "698be877-13d2-4ba2-9aa8-77a44f14305d",
-    "area": "마포구",
-    "building": "래미안 웰스트림",
-    "type": "관리사무소",
-    "phone": "02-702-5311",
-    "memo": "현석동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "9c0af4ba-e098-44ed-bf9a-29b1b228dc2f",
-    "area": "마포구",
-    "building": "마포강변힐스테이트",
-    "type": "관리사무소",
-    "phone": "02-3273-4775",
-    "memo": "현석동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "60c20387-8e13-4988-818e-3300ce6d61c3",
-    "area": "마포구",
-    "building": "밤섬현대",
-    "type": "관리사무소",
-    "phone": "02-712-7285",
-    "memo": "현석동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "5c7bb42f-5658-4518-be41-dc6ea914f095",
-    "area": "용산구",
-    "building": "서울용산소방서",
-    "type": "방재실",
-    "phone": "02-6943-1476",
-    "memo": "한강대로 167 (관할 소방서)",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "bc7f0a55-6a54-42ff-aff0-dd00d4cc4afc",
-    "area": "용산구",
-    "building": "용산센트럴파크 해링턴스퀘어 (종합방재실/생활지원센터)",
-    "type": "방재실",
-    "phone": "02-792-3679",
-    "memo": "한강로3가",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "5843cc6b-b2cc-4226-be61-39bf20b868d8",
-    "area": "용산구",
-    "building": "용산KCC웰츠타워",
-    "type": "관리사무소",
-    "phone": "02-718-8800",
-    "memo": "문배동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "a746d1c5-3bc5-410d-a88a-2f1bd6db01f5",
-    "area": "용산구",
-    "building": "용산CJ나인파크",
-    "type": "관리사무소",
-    "phone": "02-702-4792",
-    "memo": "문배동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "771c72d0-43e5-484e-94bf-434bd970b1f0",
-    "area": "용산구",
-    "building": "용산 대우이안",
-    "type": "관리사무소",
-    "phone": "02-3273-6031",
-    "memo": "문배동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "5ecedb9c-20da-4693-b317-42addcdab22d",
-    "area": "용산구",
-    "building": "용산 아크로타워",
-    "type": "관리사무소",
-    "phone": "02-715-8114",
-    "memo": "문배동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "33819860-915c-4be7-92fa-4f56ac0161ac",
-    "area": "용산구",
-    "building": "용산 지오베르크",
-    "type": "관리사무소",
-    "phone": "02-707-0840",
-    "memo": "문배동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "8eed0cb2-8d73-491e-a8ec-30f39ae085aa",
-    "area": "용산구",
-    "building": "이안용산프리미어",
-    "type": "관리사무소",
-    "phone": "02-707-0924",
-    "memo": "문배동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "18ee89f8-e723-49f2-8e51-f33e4c0981bc",
-    "area": "용산구",
-    "building": "보광삼성리버빌",
-    "type": "관리사무소",
-    "phone": "02-793-6786",
-    "memo": "보광동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "1d193517-16cb-4f56-bed5-ead71c33cd6c",
-    "area": "용산구",
-    "building": "보광 신동아",
-    "type": "관리사무소",
-    "phone": "02-795-4058",
-    "memo": "보광동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "6a2a465a-b6a1-40aa-b8d1-7aa4c54c7184",
-    "area": "용산구",
-    "building": "리버힐삼성",
-    "type": "관리사무소",
-    "phone": "02-3275-2361",
-    "memo": "산천동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "04cfc605-9237-42b2-ade0-66c4f7578328",
-    "area": "용산구",
-    "building": "산천리버힐제2",
-    "type": "관리사무소",
-    "phone": "02-714-5940",
-    "memo": "산천동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "2e5ebfd0-d3e1-4ba9-8e50-3b3062e587dd",
-    "area": "용산구",
-    "building": "한강타운",
-    "type": "관리사무소",
-    "phone": "02-3273-6078",
-    "memo": "산천동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "95c1e072-26cf-4431-a7af-d76d996e89e7",
-    "area": "용산구",
-    "building": "서빙고 금호베스트빌",
-    "type": "관리사무소",
-    "phone": "02-798-0444",
-    "memo": "서빙고동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "f2265a11-9b9b-48f7-a7ee-c2e00decc16a",
-    "area": "용산구",
-    "building": "서빙고 신동아",
-    "type": "관리사무소",
-    "phone": "02-794-9571",
-    "memo": "서빙고동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "d760ff35-4c00-454c-9060-29d03d4e54e6",
-    "area": "용산구",
-    "building": "도원 삼성래미안",
-    "type": "관리사무소",
-    "phone": "02-6352-4746",
-    "memo": "도원동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "1e9cae8b-eed6-4bfe-a0a1-b26c35faedf4",
-    "area": "용산구",
-    "building": "도원 삼성제2",
-    "type": "관리사무소",
-    "phone": "02-712-0647",
-    "memo": "도원동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "8a5d7e87-e2da-47f9-aba7-28c433b37fe5",
-    "area": "용산구",
-    "building": "용산 푸르지오파크타운",
-    "type": "관리사무소",
-    "phone": "02-795-8551",
-    "memo": "동빙고동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "a3b5766e-4b6f-47ed-94e0-08ddf49f6543",
-    "area": "용산구",
-    "building": "동부센트레빌 아스테리움서울",
-    "type": "관리사무소",
-    "phone": "02-755-9114",
-    "memo": "동자동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "f7baf8c3-7bdb-48da-8cd1-a769d7b7d4b7",
-    "area": "용산구",
-    "building": "용산이편한세상",
-    "type": "관리사무소",
-    "phone": "02-701-2144",
-    "memo": "신계동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "be156a0f-656f-4719-b249-d09878569336",
-    "area": "용산구",
-    "building": "신창세방리버하이빌",
-    "type": "관리사무소",
-    "phone": "02-703-1841",
-    "memo": "신창동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "e97e833e-6c04-4843-ab68-9c07111b6f43",
-    "area": "용산구",
-    "building": "브라운스톤용산",
-    "type": "관리사무소",
-    "phone": "02-3273-6384",
-    "memo": "용문동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "9ff5c1cf-9d89-43e3-8c6a-8a090709fcc9",
-    "area": "용산구",
-    "building": "파크타워",
-    "type": "관리사무소",
-    "phone": "02-795-3423",
-    "memo": "용산동5가",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "efcde95b-4ac9-4e32-8834-438450645fe8",
-    "area": "용산구",
-    "building": "리첸시아 용산",
-    "type": "관리사무소",
-    "phone": "02-701-3083",
-    "memo": "원효로1가",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "f10e4b67-be3f-4ae9-a226-a5aa6375be0f",
-    "area": "용산구",
-    "building": "용산 더프라임",
-    "type": "관리사무소",
-    "phone": "02-3275-0364",
-    "memo": "원효로1가",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "a39337d0-f2e1-405d-8c27-5d826834bdef",
-    "area": "용산구",
-    "building": "원효로 강변삼성스위트",
-    "type": "관리사무소",
-    "phone": "02-715-3377",
-    "memo": "원효로4가",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "4968d8ae-9c95-4939-b13f-dec801e355b5",
-    "area": "용산구",
-    "building": "원효산호",
-    "type": "관리사무소",
-    "phone": "02-3272-3161",
-    "memo": "원효로4가",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "1fcac9c6-6e9d-4ffb-bf81-aadb657af28e",
-    "area": "용산구",
-    "building": "LG한강자이",
-    "type": "관리사무소",
-    "phone": "02-793-8293",
-    "memo": "이촌동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "f8f574c3-2a64-4088-b4b0-f8f251570e7c",
-    "area": "용산구",
-    "building": "동부이촌동우성",
-    "type": "관리사무소",
-    "phone": "02-795-8254",
-    "memo": "이촌동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "be8cc57e-a462-48ea-94dc-b4c3191d8234",
-    "area": "용산구",
-    "building": "래미안첼리투스",
-    "type": "관리사무소",
-    "phone": "02-792-4230",
-    "memo": "이촌동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "b9b03244-9915-4b69-a89c-d9a44435f10a",
-    "area": "용산구",
-    "building": "북한강성원",
-    "type": "관리사무소",
-    "phone": "02-792-4230",
-    "memo": "이촌동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "02a037e0-58c8-45bf-b4ee-076040681686",
-    "area": "용산구",
-    "building": "이촌 강촌",
-    "type": "관리사무소",
-    "phone": "02-797-1134",
-    "memo": "이촌동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "87035cc2-25a4-4806-9778-131ab04b699c",
-    "area": "용산구",
-    "building": "이촌 대림",
-    "type": "관리사무소",
-    "phone": "02-714-2816",
-    "memo": "이촌동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "efb6ae88-3cf0-472e-9086-5bdb13b43f0a",
-    "area": "용산구",
-    "building": "이촌 동부센트레빌",
-    "type": "관리사무소",
-    "phone": "02-795-1353",
-    "memo": "이촌동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "8875184d-1463-4815-978a-f1b44fc84ee0",
-    "area": "용산구",
-    "building": "이촌동 삼성리버스위트",
-    "type": "관리사무소",
-    "phone": "02-797-6728",
-    "memo": "이촌동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "2acff277-fc7d-4498-849c-7846398b5a66",
-    "area": "용산구",
-    "building": "이촌 동아그린",
-    "type": "관리사무소",
-    "phone": "02-712-8574",
-    "memo": "이촌동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "8976e1f7-a890-4b83-85e2-b568146f02d3",
-    "area": "용산구",
-    "building": "이촌 반도",
-    "type": "관리사무소",
-    "phone": "02-795-9778",
-    "memo": "이촌동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "0e039e3f-0cf5-47e5-871e-8d70a2107748",
-    "area": "용산구",
-    "building": "이촌 왕궁",
-    "type": "관리사무소",
-    "phone": "02-794-1991",
-    "memo": "이촌동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "e7f50be7-7cd6-41e6-82c2-0ca0c1951258",
-    "area": "용산구",
-    "building": "이촌 한강맨션",
-    "type": "관리사무소",
-    "phone": "02-794-2036",
-    "memo": "이촌동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "e3d565b1-702c-4cd9-8a4a-1150e2d94685",
-    "area": "용산구",
-    "building": "이촌 현대",
-    "type": "관리사무소",
-    "phone": "02-793-4192",
-    "memo": "이촌동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "5b04a12b-3a48-4839-9d1b-ad5c5fbff209",
-    "area": "용산구",
-    "building": "점보",
-    "type": "관리사무소",
-    "phone": "02-794-1282",
-    "memo": "이촌동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "bd7b012f-725c-415c-bbec-9437041e1879",
-    "area": "용산구",
-    "building": "한가람",
-    "type": "관리사무소",
-    "phone": "02-797-6450",
-    "memo": "이촌동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "b819ef10-04bb-457a-ba4e-7576db060150",
-    "area": "용산구",
-    "building": "한강 대우",
-    "type": "관리사무소",
-    "phone": "02-749-5298",
-    "memo": "이촌동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "780887b2-66c5-4cbd-b58b-4bbd14c50fce",
-    "area": "용산구",
-    "building": "한강 삼익",
-    "type": "관리사무소",
-    "phone": "02-794-6405",
-    "memo": "이촌동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "23ebb931-2608-40d7-9686-ff826785e863",
-    "area": "용산구",
-    "building": "현대한강",
-    "type": "관리사무소",
-    "phone": "02-714-5650",
-    "memo": "이촌동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "96a4d2d1-2e44-467b-a1be-829b56e2df36",
-    "area": "용산구",
-    "building": "이태원남산대림",
-    "type": "관리사무소",
-    "phone": "02-798-6806",
-    "memo": "이태원동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "43c9708b-5540-4749-94b1-65e874ef5981",
-    "area": "용산구",
-    "building": "이태원주공",
-    "type": "관리사무소",
-    "phone": "02-792-0487",
-    "memo": "이태원동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "0db2c32f-623e-47f5-a6c7-676022db435e",
-    "area": "용산구",
-    "building": "청화",
-    "type": "관리사무소",
-    "phone": "02-795-4420",
-    "memo": "이태원동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "b83937f6-9bb0-47a7-b42d-da48943fe302",
-    "area": "용산구",
-    "building": "청암자이",
-    "type": "관리사무소",
-    "phone": "02-706-5533",
-    "memo": "청암동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "3550673d-1921-462a-8895-b1f842c2ec18",
-    "area": "용산구",
-    "building": "대우월드마크용산",
-    "type": "관리사무소",
-    "phone": "02-790-3883",
-    "memo": "한강로1가",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "d10cf15d-2614-4dd4-a804-e2e3cd512abb",
-    "area": "용산구",
-    "building": "용산파크자이",
-    "type": "관리사무소",
-    "phone": "02-2071-8113",
-    "memo": "한강로1가",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "a807a736-62e8-406e-a808-ea5e1552fb07",
-    "area": "용산구",
-    "building": "래미안용산",
-    "type": "관리사무소",
-    "phone": "02-790-6033",
-    "memo": "한강로2가",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "874ab16e-af5c-4a51-a606-9653f5fc72dd",
-    "area": "용산구",
-    "building": "아스테리움용산",
-    "type": "관리사무소",
-    "phone": "02-797-1690",
-    "memo": "한강로2가",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "4ebce535-74db-4b58-b684-2448f2e130bd",
-    "area": "용산구",
-    "building": "용산푸르지오써밋",
-    "type": "관리사무소",
-    "phone": "02-792-6910",
-    "memo": "한강로2가",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "5118f103-df9a-4b34-8157-dfe63dd113f3",
-    "area": "용산구",
-    "building": "한강로벽산메가트리움",
-    "type": "관리사무소",
-    "phone": "02-3215-8000",
-    "memo": "한강로2가",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "009fc9b2-f22a-4206-952e-1a46223ebbe4",
-    "area": "용산구",
-    "building": "시티파크2단지",
-    "type": "관리사무소",
-    "phone": "02-749-0657",
-    "memo": "한강로3가",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "a5856298-89a0-438e-a75a-ef4ca6b44307",
-    "area": "용산구",
-    "building": "용산시티파크1단지",
-    "type": "관리사무소",
-    "phone": "02-749-2689",
-    "memo": "한강로3가",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "f63cbca9-f6e7-4567-ba49-6a8427eb545a",
-    "area": "용산구",
-    "building": "한강로 쌍용스윗닷홈",
-    "type": "관리사무소",
-    "phone": "070-8871-6928",
-    "memo": "한강로",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "c82594e5-36d4-44b6-ad27-0db03e492d87",
-    "area": "용산구",
-    "building": "한강로 우림필유",
-    "type": "관리사무소",
-    "phone": "02-790-1805",
-    "memo": "한강로",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "d75f4ca8-ccd5-47d3-aacb-4562a939f282",
-    "area": "용산구",
-    "building": "한강 트럼프월드3차",
-    "type": "관리사무소",
-    "phone": "02-795-6823",
-    "memo": "한강로",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "eb81f301-0590-4a7e-a0ba-adf5698eed2d",
-    "area": "용산구",
-    "building": "나인원 한남",
-    "type": "관리사무소",
-    "phone": "02-797-0091",
-    "memo": "한남동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "b1402e47-8edd-4b09-89db-23310fb6676b",
-    "area": "용산구",
-    "building": "남산맨션",
-    "type": "관리사무소",
-    "phone": "02-745-3414",
-    "memo": "한남동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "baca0395-53fd-46be-94cc-88d58944bf49",
-    "area": "용산구",
-    "building": "한남 더힐",
-    "type": "관리사무소",
-    "phone": "02-798-0050",
-    "memo": "한남동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "7a9e9adf-249d-408c-8be9-7f36e77ba048",
-    "area": "용산구",
-    "building": "한남동 리첸시아",
-    "type": "관리사무소",
-    "phone": "02-795-7461",
-    "memo": "한남동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "be95ab0f-d131-4dab-a2dc-c01a6cee1a54",
-    "area": "용산구",
-    "building": "한남동 현대하이페리온A",
-    "type": "관리사무소",
-    "phone": "02-797-5989",
-    "memo": "한남동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "1235df45-25db-4086-ab06-0ac53001c193",
-    "area": "용산구",
-    "building": "한남 아이파크",
-    "type": "관리사무소",
-    "phone": "02-588-6953",
-    "memo": "한남동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "d8eff61f-8c78-403a-b769-b12bf49a29ce",
-    "area": "용산구",
-    "building": "한남 힐스테이트",
-    "type": "관리사무소",
-    "phone": "02-749-7037",
-    "memo": "한남동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "7290caff-7ce6-4578-a2a8-ba47372f2fcf",
-    "area": "용산구",
-    "building": "용산KCC스위첸",
-    "type": "관리사무소",
-    "phone": "02-3275-2981",
-    "memo": "효창동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "5e5d3051-42ed-4069-8dd0-419147d93a62",
-    "area": "용산구",
-    "building": "용산롯데캐슬센터포레",
-    "type": "관리사무소",
-    "phone": "02-715-6007",
-    "memo": "효창동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "9283fc96-c84c-4816-bd88-0a1ad5ec4b59",
-    "area": "용산구",
-    "building": "효창 파크푸르지오",
-    "type": "관리사무소",
-    "phone": "02-701-0548",
-    "memo": "효창동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "72482bb8-c9b8-4ef3-8f34-3a32d5cec043",
-    "area": "용산구",
-    "building": "후암미주",
-    "type": "관리사무소",
-    "phone": "02-778-9708",
-    "memo": "후암동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "5eeb5483-063f-4612-92d6-a7d0515553ff",
-    "area": "중구",
-    "building": "서울중부소방서",
-    "type": "방재실",
-    "phone": "02-6981-0119",
-    "memo": "퇴계로 394 (관할 소방서)",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "5699399a-0c6f-49be-b01b-0f5fd9a14c57",
-    "area": "중구",
-    "building": "서울시종합방재센터",
-    "type": "방재실",
-    "phone": "02-726-2310",
-    "memo": "예장동 / 퇴계로26가길 일대",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "975090be-d047-419d-a2b6-9f8a695122f0",
-    "area": "중구",
-    "building": "중구청 재난안전상황실 (재난관리팀)",
-    "type": "방재실",
-    "phone": "02-3396-8049",
-    "memo": "중구청 생활안전과 재난안전상황실",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "570c9908-6995-431d-977b-670aa9184cee",
-    "area": "중구",
-    "building": "중구청 당직실 (야간/공휴일)",
-    "type": "방재실",
-    "phone": "02-3396-4000",
-    "memo": "창경궁로 17 중구청",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "185a69d5-0a48-4af4-bfa1-ecb611ab46c7",
-    "area": "중구",
-    "building": "LIG서울역리가",
-    "type": "관리사무소",
-    "phone": "02-362-9293",
-    "memo": "만리동1가",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "3b302dc1-8be5-4c5b-9fb7-2a6b1cb5eeb4",
-    "area": "중구",
-    "building": "서울역 센트럴자이",
-    "type": "관리사무소",
-    "phone": "02-362-9951",
-    "memo": "만리동2가",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "ccfe1234-675a-4031-9489-c09136f10f1b",
-    "area": "중구",
-    "building": "서울역 한라비발디 센트럴",
-    "type": "관리사무소",
-    "phone": "02-3147-1199",
-    "memo": "만리동2가",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "079a3d1b-c899-45c9-b2fd-f6cdbd14a647",
-    "area": "중구",
-    "building": "묵정",
-    "type": "관리사무소",
-    "phone": "02-2272-2129",
-    "memo": "묵정동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "10209d40-d325-4f63-af67-a94ff2ce395c",
-    "area": "중구",
-    "building": "덕수궁 롯데캐슬",
-    "type": "관리사무소",
-    "phone": "02-779-8434",
-    "memo": "순화동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "71bfcd85-c1a7-4af2-95b8-af6c56b788af",
-    "area": "중구",
-    "building": "래미안 신당하이베르",
-    "type": "관리사무소",
-    "phone": "02-2231-7402",
-    "memo": "신당동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "3e62d8c8-258e-4c2b-bff8-c510881874ac",
-    "area": "중구",
-    "building": "래미안 신당 하이베르임대",
-    "type": "관리사무소",
-    "phone": "02-2256-6908",
-    "memo": "신당동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "372f6719-856c-4812-bdb3-74e84d7addb6",
-    "area": "중구",
-    "building": "신당 파인힐 하나유보라",
-    "type": "관리사무소",
-    "phone": "02-2256-7293",
-    "memo": "신당동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "1bfc1430-402b-407d-8307-456c75092e17",
-    "area": "중구",
-    "building": "신당 KCC스위첸",
-    "type": "관리사무소",
-    "phone": "02-2254-3092",
-    "memo": "신당동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "d2c620f9-1113-4a10-914a-75d2e2a4ee9b",
-    "area": "중구",
-    "building": "신당 푸르지오",
-    "type": "관리사무소",
-    "phone": "02-2254-1020",
-    "memo": "신당동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "0dd52fd3-c117-4fb9-971f-d61a62eedae6",
-    "area": "중구",
-    "building": "신당 현대",
-    "type": "관리사무소",
-    "phone": "02-2235-0993",
-    "memo": "신당동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "bc5aa4f7-fb43-406f-a419-db6e619d6263",
-    "area": "중구",
-    "building": "약수하이츠임대",
-    "type": "관리사무소",
-    "phone": "02-2252-0452",
-    "memo": "신당동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "2260ac0f-277f-4f9e-998d-eec686341ca6",
-    "area": "중구",
-    "building": "청구 이편한세상",
-    "type": "관리사무소",
-    "phone": "02-2236-8877",
-    "memo": "신당동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "a214708d-f927-4dda-8f7d-84edd0c8808d",
-    "area": "중구",
-    "building": "청구 이편한세상 임대",
-    "type": "관리사무소",
-    "phone": "02-2256-6994",
-    "memo": "신당동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "73f0de0f-f8c5-4085-8ccc-fe4338912333",
-    "area": "중구",
-    "building": "파라다이스",
-    "type": "관리사무소",
-    "phone": "02-2232-1233",
-    "memo": "신당동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "8113b1d5-fb3b-425c-b607-eb71ad4c0542",
-    "area": "중구",
-    "building": "한진해모로",
-    "type": "관리사무소",
-    "phone": "02-2296-5333",
-    "memo": "신당동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "ea5a1f49-cd1f-4a29-a976-dd73634f19ab",
-    "area": "중구",
-    "building": "인현신성",
-    "type": "관리사무소",
-    "phone": "02-2267-7087",
-    "memo": "인현동2가",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "309c8232-6e4f-4545-8ce1-65ee4acbd795",
-    "area": "중구",
-    "building": "삼정아트테라스정동",
-    "type": "관리사무소",
-    "phone": "02-779-9114",
-    "memo": "정동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "9587e749-8850-418b-ad86-9464bc254486",
-    "area": "중구",
-    "building": "브라운스톤서울",
-    "type": "관리사무소",
-    "phone": "02-312-8282",
-    "memo": "중림동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "9c582ea4-5ba9-4fc0-9bd6-b85308c8db7a",
-    "area": "중구",
-    "building": "남산센트럴자이",
-    "type": "관리사무소",
-    "phone": "02-2264-0070",
-    "memo": "충무로4가",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "ffd86a81-03a7-4f4e-8e84-2e4e24ec4a29",
-    "area": "중구",
-    "building": "충무로진양",
-    "type": "관리사무소",
-    "phone": "02-2279-5300",
-    "memo": "충무로4가",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "d9453ee1-68cd-48d2-ab02-7b754af0b049",
-    "area": "중구",
-    "building": "충무엘크루메트로시티2",
-    "type": "관리사무소",
-    "phone": "02-2261-4506",
-    "memo": "충무로5가",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "d692d8b7-2660-4000-8738-3581a860d99a",
-    "area": "중구",
-    "building": "SH황학롯데캐슬 베네치아",
-    "type": "관리사무소",
-    "phone": "02-2048-6114",
-    "memo": "황학동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "5ec0d1b1-fc12-4eaf-b719-33bcdcd4d3b0",
-    "area": "중구",
-    "building": "황학아크로타워",
-    "type": "관리사무소",
-    "phone": "02-2234-3581",
-    "memo": "황학동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "d570c85c-c330-4a65-9e24-07d2b0c2ea28",
-    "area": "중구",
-    "building": "황학코아루",
-    "type": "관리사무소",
-    "phone": "02-2254-4254",
-    "memo": "황학동",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "5d7741a9-b57a-462d-aabd-bc98a9d2af3a",
-    "area": "중구",
-    "building": "남산SK리더스뷰",
-    "type": "관리사무소",
-    "phone": "02-6401-8522",
-    "memo": "회현동1가",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "a7ecdea7-32fb-4c9d-b7dd-068941a8eb33",
-    "area": "중구",
-    "building": "남산롯데캐슬 아이리스",
-    "type": "관리사무소",
-    "phone": "02-388-4114",
-    "memo": "회현동1가",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "8be5b074-331f-4a54-96fb-6b0b51b4899a",
-    "area": "중구",
-    "building": "쌍용남산플래티넘",
-    "type": "관리사무소",
-    "phone": "02-318-0285",
-    "memo": "회현동2가",
-    "updatedAt": "2026-12-13"
-  },
-  {
-    "id": "40f55d51-a9ea-4f08-84d7-6fd1df33bce9",
-    "area": "중구",
-    "building": "청계천 두산위브더제니스",
-    "type": "관리사무소",
-    "phone": "02-2256-2345",
-    "memo": "흥인동",
-    "updatedAt": "2026-12-13"
-  }
-];
-
-    const app = initializeApp({ databaseURL: FIREBASE_DB_URL });
-    const db = getDatabase(app);
-    const itemsRef = ref(db, `${DB_ROOT_PATH}/items`);
-
-    let items = loadCache();
-    let editingId = null;
-    let draftPhotos = [];
-    let isRemoteLoaded = false;
-
-    const $ = (sel) => document.querySelector(sel);
-    const listEl = $("#list");
-    const qEl = $("#q");
-    const areaFilterEl = $("#areaFilter");
-    const typeFilterEl = $("#typeFilter");
-    const countTextEl = $("#countText");
-    const syncBadgeEl = $("#syncBadge");
-    const syncTextEl = $("#syncText");
-    const dialog = $("#editDialog");
-    const form = $("#editForm");
-    const photoInput = $("#photoInput");
-    const photoPreview = $("#photoPreview");
-    const viewerDialog = $("#viewerDialog");
-    const viewerImg = $("#viewerImg");
-
-    function setSyncStatus(state, text) {
-      syncBadgeEl.className = "sync-badge" + (state === "live" ? " live" : state === "err" ? " err" : "");
-      syncTextEl.textContent = text;
-    }
-
-    function loadCache() {
-      try {
-        const raw = localStorage.getItem(CACHE_KEY);
-        if (!raw) return [...initialData];
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) && parsed.length ? parsed : [...initialData];
-      } catch {
-        return [...initialData];
-      }
-    }
-
-    function saveCache(data) {
-      try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify(data));
-      } catch {}
-    }
-
-    function normalizeRecord(id, raw) {
-      return {
-        id: raw?.id || id,
-        area: raw?.area || "",
-        building: raw?.building || "",
-        type: raw?.type || "",
-        phone: raw?.phone || "",
-        address: raw?.address || "",
-        memo: raw?.memo || "",
-        photos: Array.isArray(raw?.photos) ? raw.photos : [],
-        updatedAt: raw?.updatedAt || "-",
-        order: typeof raw?.order === "number" ? raw.order : 999999
-      };
-    }
-
-    async function seedInitialDataIfEmpty() {
-      try {
-        const snap = await get(itemsRef);
-        if (!snap.exists()) {
-          const initialMap = {};
-          initialData.forEach((item, idx) => {
-            initialMap[item.id] = { ...item, photos: [], order: idx };
-          });
-          await set(itemsRef, initialMap);
-        }
-      } catch (err) {
-        console.error("초기 데이터 업로드 오류:", err);
-        setSyncStatus("err", "DB 권한/연결 오류");
-      }
-    }
-
-    function startRealtimeListener() {
-      onValue(itemsRef, (snapshot) => {
-        const val = snapshot.val();
-        if (!val) {
-          if (!isRemoteLoaded) {
-            seedInitialDataIfEmpty();
-          } else {
-            items = [];
-            saveCache(items);
-            render();
-          }
-          setSyncStatus("live", "실시간 연결됨");
-          return;
-        }
-        isRemoteLoaded = true;
-        const list = Object.entries(val).map(([key, item]) => normalizeRecord(key, item));
-        list.sort((a, b) => a.order - b.order);
-        items = list;
-        saveCache(items);
-        setSyncStatus("live", "실시간 동기화 중");
-        render();
-      }, (error) => {
-        console.error("Firebase 구독 오류:", error);
-        setSyncStatus("err", "오프라인 / 권한 확인 필요");
-      });
-    }
-
-    function sanitizeTel(phone) {
-      return (phone || "").replace(/[^0-9+]/g, "");
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function compressImage(file, maxDim = 800, quality = 0.65) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            let w = img.width;
-            let h = img.height;
-            if (w > maxDim || h > maxDim) {
-              if (w >= h) {
-                h = Math.round((h * maxDim) / w);
-                w = maxDim;
-              } else {
-                w = Math.round((w * maxDim) / h);
-                h = maxDim;
-              }
-            }
-            const canvas = document.createElement("canvas");
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          img.onerror = () => reject(new Error("이미지 로드 실패"));
-          img.src = reader.result;
-        };
-        reader.onerror = () => reject(new Error("파일 읽기 실패"));
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function renderDraftPhotos() {
-      if (!draftPhotos.length) {
-        photoPreview.innerHTML = `<span class="photo-hint">첨부된 사진이 없습니다.</span>`;
-        return;
-      }
-      photoPreview.innerHTML = draftPhotos.map((src, idx) => `
-        <div class="preview-item">
-          <img src="${src}" alt="미리보기 ${idx + 1}" onclick="openViewer('${src}')" />
-          <button type="button" class="preview-del" onclick="removeDraftPhoto(${idx})" title="사진 삭제">×</button>
-        </div>
-      `).join("");
-    }
-
-    window.removeDraftPhoto = function(idx) {
-      draftPhotos.splice(idx, 1);
-      renderDraftPhotos();
-    };
-
-    window.openViewer = function(src) {
-      viewerImg.src = src;
-      viewerDialog.showModal();
-    };
-
-    $("#closeViewerBtn").addEventListener("click", () => viewerDialog.close());
-    viewerDialog.addEventListener("click", (e) => {
-      if (e.target === viewerDialog) viewerDialog.close();
-    });
-
-    $("#pickPhotoBtn").addEventListener("click", () => photoInput.click());
-    photoInput.addEventListener("change", async (e) => {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
-      const remain = 4 - draftPhotos.length;
-      if (remain <= 0) {
-        alert("항목당 최대 4장까지 첨부할 수 있습니다.");
-        e.target.value = "";
-        return;
-      }
-      for (const file of files.slice(0, remain)) {
-        try {
-          const dataUrl = await compressImage(file);
-          draftPhotos.push(dataUrl);
-        } catch {
-          alert(`'${file.name}' 처리에 실패했습니다.`);
-        }
-      }
-      if (files.length > remain) {
-        alert("최대 4장 제한으로 일부 사진만 추가되었습니다.");
-      }
-      renderDraftPhotos();
-      e.target.value = "";
-    });
-
-    function refreshAreaOptions() {
-      const current = areaFilterEl.value;
-      const areas = [...new Set(items.map((x) => x.area).filter(Boolean))].sort();
-      areaFilterEl.innerHTML = `<option value="">전체 권역</option>` +
-        areas.map((a) => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join("");
-      if (areas.includes(current)) areaFilterEl.value = current;
-    }
-
-   function buildMapLinks(item) {
-      const query = (item.address || item.building || item.area || "").trim();
-      const encoded = encodeURIComponent(query);
-      return {
-        kakao: `https://map.kakao.com/?q=${encoded}`,
-        naver: `https://m.map.naver.com/search2/search.naver?query=${encoded}`
-      };
-    }
-
-window.openMapPicker = function (id) {
-      const item = items.find((x) => String(x.id) === String(id));
-      if (!item) return;
-
-      const query = (item.address || item.building || item.area || "").trim();
-      const encoded = encodeURIComponent(query);
-      const kakaoUrl = `https://map.kakao.com/?q=${encoded}`;
-      const naverUrl = `https://m.map.naver.com/search2/search.naver?query=${encoded}`;
-      const old = document.getElementById("mapPickerOverlay");
-      if (old) old.remove();
-
-      const overlay = document.createElement("div");
-      overlay.id = "mapPickerOverlay";
-      overlay.className = "map-picker-backdrop";
-      overlay.innerHTML = `
-        <div class="map-picker-box" onclick="event.stopPropagation()">
-          <p class="map-picker-title">${escapeHtml(item.building || "길찾기")} 길찾기</p>
-          <button type="button" class="map-choice-kakao" id="pickKakaoBtn">카카오맵</button>
-          <button type="button" class="map-choice-naver" id="pickNaverBtn">네이버맵</button>
-          <button type="button" class="map-choice-cancel" id="pickCancelBtn">닫기</button>
-        </div>
-      `;
-
-      const closePicker = () => overlay.remove();
-      overlay.addEventListener("click", closePicker);
-      document.body.appendChild(overlay);
-
-      overlay.querySelector("#pickKakaoBtn").addEventListener("click", () => {
-        closePicker();
-        window.location.href = kakaoUrl;
-      });
-      overlay.querySelector("#pickNaverBtn").addEventListener("click", () => {
-        closePicker();
-        window.location.href = naverUrl;
-      });
-      overlay.querySelector("#pickCancelBtn").addEventListener("click", closePicker);
-    };
-
-  function render() {
-      refreshAreaOptions();
-      const q = qEl.value.trim().toLowerCase();
-      const area = areaFilterEl.value;
-      const type = typeFilterEl.value;
-
-      const filtered = items.filter((item) => {
-        if (area && item.area !== area) return false;
-        if (type && item.type !== type) return false;
-        if (!q) return true;
-        const hay = `${item.area} ${item.building} ${item.type} ${item.phone} ${item.address || ""} ${item.memo}`.toLowerCase();
-        return hay.includes(q);
-      });
-
-      countTextEl.textContent = `표시 ${filtered.length}건 / 전체 ${items.length}건`;
-
-      if (!filtered.length) {
-        listEl.innerHTML = `<div class="empty">조건에 맞는 연락처가 없습니다. '+ 연락처 추가'로 등록해 보세요.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map((item) => {
-        const tel = sanitizeTel(item.phone);
-        const maps = buildMapLinks(item);
-        const badgeClass = item.type === "방재실" ? "badge disaster" : "badge";
-        const badgeHtml = item.type ? `<span class="${badgeClass}">${escapeHtml(item.type)}</span>` : "";
-        const photos = Array.isArray(item.photos) ? item.photos : [];
-        const thumbsHtml = photos.length
-          ? `<div class="thumbs">${photos.map((src, i) => `<img class="thumb" src="${src}" alt="현장사진 ${i + 1}" onclick="openViewer('${src}')" />`).join("")}</div>`
-          : "";
-        return `
-          <article class="item">
-            <div class="top-row">
-              <div>
-                <div class="area">${escapeHtml(item.area || "미분류")}</div>
-                <div class="title">${escapeHtml(item.building)}</div>
-              </div>
-              ${badgeHtml}
-            </div>
-            <div class="phone">${escapeHtml(item.phone)}</div>
-            ${item.address ? `<div class="addr">${escapeHtml(item.address)}</div>` : ""}
-            ${item.memo ? `<div class="memo">${escapeHtml(item.memo)}</div>` : ""}
-            ${thumbsHtml}
-            <div class="meta">최종 확인/수정: ${escapeHtml(item.updatedAt || "-")}${photos.length ? ` · 사진 ${photos.length}장` : ""}</div>
-           <div class="actions">
-              ${tel ? `<a class="btn-call" href="tel:${tel}">전화 걸기</a>` : ""}
-              <button type="button" class="btn-map" onclick="openMapPicker('${item.id}')">길찾기</button>
-              <button class="btn-sm btn-ghost" onclick="copyPhone('${escapeHtml(item.phone)}')">번호 복사</button>
-              <button class="btn-sm btn-ghost" onclick="openPhotoModal('${item.id}')">사진</button>
-              <button class="btn-sm btn-ghost" onclick="openEdit('${item.id}')">수정</button>
-              <button class="btn-sm btn-danger" onclick="removeItem('${item.id}')">삭제</button>
-            </div>
-          </article>
-        `;
-      }).join("");
-    }
-
-    window.copyPhone = async function(phone) {
-      try {
-        await navigator.clipboard.writeText(phone);
-        alert(`복사됨: ${phone}`);
-      } catch {
-        alert(`번호: ${phone}`);
-      }
-    };
-
-    const photoDialog = $("#photoDialog");
-    const photoModalInput = $("#photoModalInput");
-    const photoModalPreview = $("#photoModalPreview");
-    let photoTargetId = null;
-    let modalPhotos = [];
-
-    function renderModalPhotos() {
-      if (!modalPhotos.length) {
-        photoModalPreview.innerHTML = `<span class="photo-hint">첨부된 사진이 없습니다.</span>`;
-        return;
-      }
-      photoModalPreview.innerHTML = modalPhotos.map((src, idx) => `
-        <div class="preview-item">
-          <img src="${src}" alt="사진 ${idx + 1}" onclick="openViewer('${src}')" />
-          <button type="button" class="preview-del" onclick="removeModalPhoto(${idx})" title="사진 삭제">×</button>
-        </div>
-      `).join("");
-    }
-
-    window.removeModalPhoto = function(idx) {
-      modalPhotos.splice(idx, 1);
-      renderModalPhotos();
-    };
-
-    window.openPhotoModal = function(id) {
-      const target = items.find((x) => x.id === id);
-      if (!target) return;
-      photoTargetId = id;
-      modalPhotos = Array.isArray(target.photos) ? [...target.photos] : [];
-      $("#photoModalTitle").textContent = `${target.building || "현장"} 사진 관리`;
-      renderModalPhotos();
-      photoDialog.showModal();
-    };
-
-    $("#photoModalCancelBtn").addEventListener("click", () => photoDialog.close());
-    $("#photoModalPickBtn").addEventListener("click", () => photoModalInput.click());
-
-    photoModalInput.addEventListener("change", async (e) => {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
-      const remain = 4 - modalPhotos.length;
-      if (remain <= 0) {
-        alert("항목당 최대 4장까지 첨부할 수 있습니다.");
-        e.target.value = "";
-        return;
-      }
-      for (const file of files.slice(0, remain)) {
-        try {
-          const dataUrl = await compressImage(file);
-          modalPhotos.push(dataUrl);
-        } catch {
-          alert(`'${file.name}' 처리에 실패했습니다.`);
-        }
-      }
-      if (files.length > remain) {
-        alert("최대 4장 제한으로 일부 사진만 추가되었습니다.");
-      }
-      renderModalPhotos();
-      e.target.value = "";
-    });
-
-    $("#photoModalSaveBtn").addEventListener("click", async () => {
-      if (!photoTargetId) return;
-      const btn = $("#photoModalSaveBtn");
-      btn.disabled = true;
-      btn.textContent = "저장 중...";
-      try {
-        const today = new Date().toISOString().slice(0, 10);
-        await update(ref(db, `${DB_ROOT_PATH}/items/${photoTargetId}`), {
-          photos: [...modalPhotos],
-          updatedAt: today
-        });
-        photoDialog.close();
-      } catch (err) {
-        alert("사진 저장 실패: " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "사진 저장";
-      }
-    });
-
-    window.openEdit = function(id) {
-      const target = items.find((x) => x.id === id);
-      if (!target) return;
-      editingId = id;
-      $("#modalTitle").textContent = "연락처 및 사진 수정";
-      form.area.value = target.area || "";
-      form.building.value = target.building || "";
-      form.type.value = target.type || "";
-      form.phone.value = target.phone || "";
-      form.address.value = target.address || "";
-      form.memo.value = target.memo || "";
-      draftPhotos = Array.isArray(target.photos) ? [...target.photos] : [];
-      renderDraftPhotos();
-      dialog.showModal();
-    };
-
-    window.removeItem = async function(id) {
-      const target = items.find((x) => x.id === id);
-      if (!target) return;
-      if (!confirm(`'${target.building} (${target.type})' 항목을 삭제할까요? (팀원 전체 화면에서 삭제됩니다)`)) return;
-      try {
-        await remove(ref(db, `${DB_ROOT_PATH}/items/${id}`));
-      } catch (err) {
-        alert("삭제 실패 (Firebase 권한 확인): " + err.message);
-      }
-    };
-
-    $("#addBtn").addEventListener("click", () => {
-      editingId = null;
-      $("#modalTitle").textContent = "연락처 추가";
-      form.reset();
-      draftPhotos = [];
-      renderDraftPhotos();
-      dialog.showModal();
-    });
-
-    $("#cancelBtn").addEventListener("click", () => dialog.close());
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const saveBtn = $("#saveBtn");
-      saveBtn.disabled = true;
-      saveBtn.textContent = "저장 중...";
-
-      const today = new Date().toISOString().slice(0, 10);
-      const minOrder = items.length ? Math.min(...items.map((x) => x.order ?? 0)) - 1 : 0;
-
-      try {
-        if (editingId) {
-          const existing = items.find((x) => x.id === editingId);
-          await update(ref(db, `${DB_ROOT_PATH}/items/${editingId}`), {
-            id: editingId,
-            area: form.area.value.trim(),
-            building: form.building.value.trim(),
-            type: form.type.value,
-            phone: form.phone.value.trim(),
-            address: form.address.value.trim(),
-            memo: form.memo.value.trim(),
-            photos: [...draftPhotos],
-            updatedAt: today,
-            order: existing?.order ?? 0
-          });
-        } else {
-          const newId = crypto.randomUUID();
-          await set(ref(db, `${DB_ROOT_PATH}/items/${newId}`), {
-            id: newId,
-            area: form.area.value.trim(),
-            building: form.building.value.trim(),
-            type: form.type.value,
-            phone: form.phone.value.trim(),
-            address: form.address.value.trim(),
-            memo: form.memo.value.trim(),
-            photos: [...draftPhotos],
-            updatedAt: today,
-            order: minOrder
-          });
-        }
-        dialog.close();
-      } catch (err) {
-        alert("Firebase 저장 실패: " + err.message);
-      } finally {
-        saveBtn.disabled = false;
-        saveBtn.textContent = "저장 및 공유";
-      }
-    });
-
-    $("#syncNowBtn").addEventListener("click", async () => {
-      setSyncStatus("", "동기화 확인 중...");
-      try {
-        const snap = await get(itemsRef);
-        const val = snap.val();
-        if (val) {
-          const list = Object.entries(val).map(([key, item]) => normalizeRecord(key, item));
-          list.sort((a, b) => a.order - b.order);
-          items = list;
-          saveCache(items);
-          render();
-        }
-        setSyncStatus("live", "실시간 동기화 중");
-      } catch {
-        setSyncStatus("err", "연결 실패");
-      }
-    });
-
-    $("#exportCsvBtn").addEventListener("click", () => {
-      const header = ["권역", "건물명", "구분", "연락처", "주소", "위치및출입메모", "사진수", "최종확인일"];
-      const rows = items.map((x) => [
-        x.area,
-        x.building,
-        x.type,
-        x.phone,
-        x.address,
-        x.memo,
-        Array.isArray(x.photos) ? x.photos.length : 0,
-        x.updatedAt
-      ]);
-      const csv = "\uFEFF" + [header, ...rows]
-        .map((r) => r.map((v) => `"${String(v || "").replace(/"/g, '""')}"`).join(","))
-        .join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `용산품질개선팀_출입공유_${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    $("#exportJsonBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `용산품질개선팀_출입공유_${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    $("#importExcelBtn").addEventListener("click", () => $("#excelFile").click());
-    $("#excelFile").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      try {
-        if (typeof XLSX === "undefined") {
-          throw new Error("엑셀 파서 로딩 중입니다. 인터넷 연결을 확인 후 다시 시도해 주세요.");
-        }
-        const buf = await file.arrayBuffer();
-        const wb = XLSX.read(buf, { type: "array" });
-        const sheetName = wb.SheetNames[0];
-        const sheet = wb.Sheets[sheetName];
-        let rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
-        if (!rows.length) {
-          const aoa = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
-          const nonEmpty = aoa.filter((r) => r.some((c) => String(c ?? "").trim() !== ""));
-          if (nonEmpty.length === 1) {
-            const cells = nonEmpty[0].map((c) => String(c ?? "").trim()).filter(Boolean);
-            const phoneIdx = cells.findIndex((c) => /0\d{1,2}-?\d{3,4}-?\d{4}/.test(c));
-            const phoneVal = phoneIdx >= 0 ? cells[phoneIdx] : "";
-            const textVals = cells.filter((_, i) => i !== phoneIdx);
-            rows = [{
-              권역: textVals[0] || "마포구",
-              건물명: textVals[1] || textVals[0] || phoneVal,
-              구분: "관리사무소",
-              연락처: phoneVal,
-              메모: textVals.slice(2).join(" ")
-            }];
-          }
-        }
-        if (!rows.length) throw new Error("엑셀 시트에 데이터가 없습니다.");
-
-        const pickCol = (row, keys) => {
-          for (const k of Object.keys(row)) {
-            const norm = k.replace(/\s+/g, "").toLowerCase();
-            if (keys.some((target) => norm.includes(target))) {
-              return String(row[k] ?? "").trim();
-            }
-          }
-          return "";
-        };
-
-        const today = new Date().toISOString().slice(0, 10);
-        const parsedItems = rows.map((r) => {
-          const area = pickCol(r, ["권역", "지역", "구", "area", "region"]);
-          const building = pickCol(r, ["건물", "현장", "단지", "아파트", "building", "site", "name"]);
-          const rawType = pickCol(r, ["구분", "분류", "유형", "type"]);
-          const phone = pickCol(r, ["연락처", "전화", "번호", "휴대폰", "phone", "tel"]);
-          const address = pickCol(r, ["주소", "도로명", "지번", "address", "addr"]);
-          const memo = pickCol(r, ["메모", "위치", "출입", "비고", "동", "memo", "note"]);
-          let type = "";
-          if (rawType.includes("방재")) type = "방재실";
-          else if (rawType.includes("경비")) type = "경비실";
-          else if (rawType) type = rawType;
-          return { area, building, type, phone, address, memo };
-        }).filter((x) => x.building || x.phone);
-
-        if (!parsedItems.length) {
-          throw new Error("인식 가능한 행이 없습니다. (열 이름에 건물명, 연락처 등이 포함되어야 합니다)");
-        }
-
-        const doMerge = confirm(
-          `엑셀에서 ${parsedItems.length}건을 읽었습니다.\n\n` +
-          `[확인] 기존 목록에 추가(병합)하기\n` +
-          `[취소] 전체 덮어쓰기 선택으로 이동`
-        );
-
-        let successCount = 0;
-
-        if (doMerge) {
-          const minOrder = items.length ? Math.min(...items.map((x) => x.order ?? 0)) : 0;
-          for (let idx = 0; idx < parsedItems.length; idx++) {
-            const x = parsedItems[idx];
-            const existing = items.find(
-              (cur) => cur.building === x.building && cur.type === x.type
-            );
-            const id = existing ? existing.id : crypto.randomUUID();
-            const record = {
-              id,
-              area: x.area || existing?.area || "",
-              building: x.building,
-              type: x.type,
-              phone: x.phone || existing?.phone || "",
-              address: x.address || existing?.address || "",
-              memo: x.memo || existing?.memo || "",
-              photos: existing?.photos || [],
-              updatedAt: today,
-              order: existing ? existing.order : minOrder - parsedItems.length + idx
-            };
-            await set(ref(db, `${DB_ROOT_PATH}/items/${id}`), record);
-            successCount++;
-          }
-          alert(`총 ${successCount}건이 기존 목록에 추가/업데이트되었습니다.`);
-        } else {
-          const doOverwrite = confirm(
-            `기존 DB 데이터를 모두 지우고 엑셀 ${parsedItems.length}건으로 전체 덮어쓸까요?`
-          );
-          if (!doOverwrite) {
-            alert("업로드를 취소했습니다.");
-            return;
-          }
-          const mapObj = {};
-          parsedItems.forEach((x, idx) => {
-            const id = crypto.randomUUID();
-            mapObj[id] = {
-              id,
-              area: x.area,
-              building: x.building,
-              type: x.type,
-              phone: x.phone,
-              address: x.address || "",
-              memo: x.memo,
-              photos: [],
-              updatedAt: today,
-              order: idx
-            };
-          });
-          await set(itemsRef, mapObj);
-          successCount = parsedItems.length;
-          alert(`엑셀 ${successCount}건으로 전체 교체되었습니다.`);
-        }
-
-        const snap = await get(itemsRef);
-        const val = snap.val();
-        if (val) {
-          const list = Object.entries(val).map(([key, item]) => normalizeRecord(key, item));
-          list.sort((a, b) => a.order - b.order);
-          items = list;
-          saveCache(items);
-          render();
-        }
-      } catch (err) {
-        alert("엑셀 업로드 실패: " + err.message);
-      } finally {
-        e.target.value = "";
-      }
-    });
-
-    $("#importJsonBtn").addEventListener("click", () => $("#jsonFile").click());
-    $("#jsonFile").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      try {
-        const text = await file.text();
-        const parsed = JSON.parse(text);
-        if (!Array.isArray(parsed)) throw new Error("배열 형식이 아닙니다.");
-        if (!confirm(`총 ${parsed.length}건을 Firebase 실시간 DB에 반영할까요?`)) return;
-        const mapObj = {};
-        parsed.forEach((x, idx) => {
-          const id = x.id || crypto.randomUUID();
-          mapObj[id] = {
-            id,
-            area: x.area || "",
-            building: x.building || "",
-            type: x.type || "",
-            phone: x.phone || "",
-            address: x.address || "",
-            memo: x.memo || "",
-            photos: Array.isArray(x.photos) ? x.photos : [],
-            updatedAt: x.updatedAt || new Date().toISOString().slice(0, 10),
-            order: idx
-          };
-        });
-        await set(itemsRef, mapObj);
-        alert("Firebase DB에 반영되었습니다.");
-      } catch (err) {
-        alert("불러오기 실패: " + err.message);
-      } finally {
-        e.target.value = "";
-      }
-    });
-
-    qEl.addEventListener("input", render);
-    areaFilterEl.addEventListener("change", render);
-    typeFilterEl.addEventListener("change", render);
-
-    render();
-    startRealtimeListener();
-  </script>
-</body>
-</html>
+      {
+        "id": "169b14ae-978c-46d7-9d38-abdb5abc4071",
+        "area": "마포구",
+        "building": "사보이시티디엠씨관리단",
+        "type": "관리사무소",
+        "phone": "02-376-7990",
+        "memo": "상암동 1597 (월드컵북로54길 17) 빌딩/상가 관리",
+        "updatedAt": "2026-12-13"
+      },
+      {
+        "id": "d9b0e378-9069-4608-86d1-b9c8c51c32ae",
+        "area": "마포구",
+        "building": "제일빌딩자치관리위원회",
+        "type": "관리사무소",
+        "phone": "02-718-4000",
+        "memo": "공덕동 256-13 (만리재로 15) 빌딩 관리",
+        "updatedAt": "2026-12-13"
+      },
+      {
+        "id": "c68a7575-fd2b-4478-938a-e39aebe69a92",
+        "area": "마포구",
+        "building": "성지빌딩관리위원회",
+        "type": "관리사무소",
+        "phone": "02-716-4394",
+        "memo": "큰우물로 75 빌딩 관리사무소",
+        "updatedAt": "2026-12-13"
+      },
+      {
+        "id": "6fc7fade-3969-4ff0-b704-478fd93048a0",
+        "area": "마포구",
+        "building": "서울마포소방서",
+        "type": "방재실",
+        "phone": "02-6981-7874",
+        "memo": "창전로 76 (관할 소방서)",
+        "updatedAt": "2026-12-13"
+      },
+      {
+        "id": "5fdf05a7-cc6f-496c-9555-bb53429480a3",
+        "area": "마포구",
+        "building": "마포구시설관리공단 사업관리실",
+        "type": "관리사무소",
+        "phone": "02-300-5050",
+        "memo": "공단 사업관리실",
+        "updatedAt": "2026-12-13"
+      },
+      {
+        "id": "a7650642-4f55-4af7-ac35-a8b7d722281b",
+        "area": "마포구",
+        "building": "메세나폴리스",
+        "type": "관리사무소",
+        "phone": "02-334-8181",
+        "memo": "서교동",
+        "updatedAt": "2026-12-13"
+      },
+      {
+        "id": "e512a5c5-f3f9-45a5-9716-a20e96db7c61",
+        "area": "마포구",
+        "building": "효성해링턴타워",
+        "type": "관리사무소",
+        "phone": "02-335-2203",
+        "memo": "서교동",
+        "updatedAt": "2026-12-13"
+      },
+      {
+        "id": "c778724e-5d89-4229-a643-241a82076cbd",
+        "area": "마포구",
+        "building": "서교동 대우미래사랑",
+        "type": "관리사무소",
+        "phone": "02-322-4531",
+        "memo": "서교동",
+        "updatedAt": "2026-12-13"
+      },
+      {
+        "id": "bfa331dd-ec25-4c3c-b78b-1f065d627aa6",
+        "area": "마포구",
+        "building": "서교 푸르지오",
+        "type": "관리사무소",
+        "phone": "02-3141-5588",
+        "memo": "서교동",
+        "updatedAt": "2026-12-13"
+      },
+      {
+        "id": "47ff582e-0569-4445-91e9-6441757eda07",
+        "area": "마포구",
+        "building": "SH성산",
+        "type": "관리사무소",
+        "phone": "02-375-0332",
+        "memo": "성산동",
+        "updatedAt": "2026-12-13"
+      },
+      {
+        "id": "031254cb-56ff-497e-8c51-de263633d37b",
+        "area": "마포구",
+        "building": "서울가좌행복주택",
+        "type": "관리사무소",
+        "phone": "02-302-9472",
+        "memo": "성산동",
+        "updatedAt": "2026-12-13"
+      },
+      {
+        "id": "ae6af271-efd6-48c3-accb-251e8c42c6fc",
+        "area": "마포구",
+        "building": "성산1차 풍림",
+        "type": "관리사무소",
+        "phone": "02-307-1062",
+        "memo": "성산동",
+        "updatedAt": "2026-12-13"
+      },
+      {
+        "id": "7d3e48ee-3dad-4632-9327-05dd0d505c00",
+        "area": "마포구",
+        "building": "성산2차 이편한세상",
+        "type": "관리사무소",
+        "phone": "02-372-1437",
+        "memo": "성산동",
+        "updatedAt": "2026-12-13"
+      },
+      {
+        "id": "f939af53-98b0-48b8-b0fa-d28b8d7f6796",
+        "area": "마포구",
+        "building": "성산 시영",
+        "type": "관리사무소",
+        "phone": "02-374-3863",
+        "memo": "성산동",
+        "updatedAt": "2026-12-13"
+      },
+      {
+        "id": "b26c8ca0-b170-4f6f-9939-d6cec3303601",
+        "area": "마포구",
+        "building": "성산 월드타운대림",
+        "type": "관리사무소",
+        "phone": "02-302-2053",
+        "memo": "성산동",
+        "updatedAt": "2026-12-13"
+      },
+      {
+        "id": "bc1444e1-fead-4693-8769-b9e6931f5073",
+        "area": "마포구",
+        "building": "월드컵 아이파크1단지",
+        "type": "관리사무소",
+        "phone": "02-373-6100",
+        "memo": "성산동",
+        "updatedAt": "2026-12-13"
+      },
+      {
+        "id": "508ec475-a640-40cd-8bb9-0682f2f9e399",
+        "area": "마포구",
+        "building": "공덕아이파크",
+        "type": "관리사무소",
+        "phone": "02-701-7833",
+        "memo": "신공덕동",
+        "updatedAt": "2
