@@ -2730,21 +2730,24 @@
       };
     }
 
-    function openMapPicker(id) {
+window.openMapPicker = function (id) {
       const item = items.find((x) => String(x.id) === String(id));
       if (!item) return;
-      const maps = buildMapLinks(item);
+      const query = [item.address, item.building, item.area].filter(Boolean).join(" ").trim();
+      const encoded = encodeURIComponent(query);
+      const kakaoUrl = `https://map.kakao.com/?q=${encoded}`;
+      const naverUrl = `https://m.map.naver.com/search2/search.naver?query=${encoded}`;
+
       const choice = prompt(
         `[${item.building}] 길찾기 앱 선택\n1: 카카오맵\n2: 네이버맵\n\n숫자 1 또는 2를 입력하세요.`,
         "1"
       );
       if (choice === "1") {
-        window.open(maps.kakao, "_blank", "noopener");
+        window.location.href = kakaoUrl;
       } else if (choice === "2") {
-        window.open(maps.naver, "_blank", "noopener");
+        window.location.href = naverUrl;
       }
-    }
-    window.openMapPicker = openMapPicker;
+    };
 
   function render() {
       refreshAreaOptions();
