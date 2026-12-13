@@ -371,8 +371,9 @@
         </label>
         <label>연락처 (유선·휴대폰)
           <input name="phone" required placeholder="예: 02-000-0000 또는 010-0000-0000" />
-          <label>주소 (선택)
+        <label>주소 (선택)
           <input name="address" placeholder="예: 서울특별시 용산구 한강대로 167" />
+        </label>
         </label>
         </label>
         <label>위치 및 출입 메모
@@ -2574,6 +2575,7 @@
         building: raw?.building || "",
         type: raw?.type || "",
         phone: raw?.phone || "",
+        address: raw?.address || "",
         memo: raw?.memo || "",
         photos: Array.isArray(raw?.photos) ? raw.photos : [],
         updatedAt: raw?.updatedAt || "-",
@@ -2729,6 +2731,14 @@
         areas.map((a) => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join("");
       if (areas.includes(current)) areaFilterEl.value = current;
     }
+    function buildMapLinks(item) {
+      const query = [item.address, item.building, item.area].filter(Boolean).join(" ").trim();
+      const encoded = encodeURIComponent(query);
+      return {
+        kakao: `https://map.kakao.com/?q=${encoded}`,
+        naver: `https://m.map.naver.com/search2/search.naver?query=${encoded}`
+      };
+    }
 
     function render() {
       refreshAreaOptions();
@@ -2874,7 +2884,7 @@
       }
     });
 
-    window.openEdit = function(id) {
+  window.openEdit = function(id) {
       const target = items.find((x) => x.id === id);
       if (!target) return;
       editingId = id;
@@ -2883,6 +2893,7 @@
       form.building.value = target.building || "";
       form.type.value = target.type || "";
       form.phone.value = target.phone || "";
+      form.address.value = target.address || "";
       form.memo.value = target.memo || "";
       draftPhotos = Array.isArray(target.photos) ? [...target.photos] : [];
       renderDraftPhotos();
@@ -2911,7 +2922,7 @@
 
     $("#cancelBtn").addEventListener("click", () => dialog.close());
 
-    form.addEventListener("submit", async (e) => {
+   form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const saveBtn = $("#saveBtn");
       saveBtn.disabled = true;
@@ -2929,11 +2940,35 @@
             building: form.building.value.trim(),
             type: form.type.value,
             phone: form.phone.value.trim(),
+            address: form.address.value.trim(),
             memo: form.memo.value.trim(),
             photos: [...draftPhotos],
             updatedAt: today,
             order: existing?.order ?? 0
           });
+        } else {
+          const newId = crypto.randomUUID();
+          await set(ref(db, `${DB_ROOT_PATH}/items/${newId}`), {
+            id: newId,
+            area: form.area.value.trim(),
+            building: form.building.value.trim(),
+            type: form.type.value,
+            phone: form.phone.value.trim(),
+            address: form.address.value.trim(),
+            memo: form.memo.value.trim(),
+            photos: [...draftPhotos],
+            updatedAt: today,
+            order: minOrder
+          });
+        }
+        dialog.close();
+      } catch (err) {
+        alert("Firebase 저장 실패: " + err.message);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "저장 및 공유";
+      }
+    });
         } else {
           const newId = crypto.randomUUID();
           await set(ref(db, `${DB_ROOT_PATH}/items/${newId}`), {
