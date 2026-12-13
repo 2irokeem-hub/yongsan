@@ -2802,7 +2802,7 @@ window.openMapPicker = function (id) {
       overlay.className = "map-picker-backdrop";
       overlay.innerHTML = `
         <div class="map-picker-box" onclick="event.stopPropagation()">
-          <p class="map-picker-title">${escapeHtml(item.building)} 길찾기</p>
+          <p class="map-picker-title">${escapeHtml(item.building || "길찾기")} 길찾기</p>
           <button type="button" class="map-choice-kakao" id="pickKakaoBtn">카카오맵</button>
           <button type="button" class="map-choice-naver" id="pickNaverBtn">네이버맵</button>
           <button type="button" class="map-choice-cancel" id="pickCancelBtn">닫기</button>
