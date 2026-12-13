@@ -1,0 +1,21 @@
+{
+  "name": "용산품질개선팀 출입공유",
+  "short_name": "출입공유",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "icons": [
+    {
+      "src": "./yongsan-icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./yongsan-icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
