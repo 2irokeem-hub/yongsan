@@ -2740,6 +2740,15 @@
       };
     }
 
+    function buildMapLinks(item) {
+      const query = [item.address, item.building, item.area].filter(Boolean).join(" ").trim();
+      const encoded = encodeURIComponent(query);
+      return {
+        kakao: `https://map.kakao.com/?q=${encoded}`,
+        naver: `https://m.map.naver.com/search2/search.naver?query=${encoded}`
+      };
+    }
+
     function render() {
       refreshAreaOptions();
       const q = qEl.value.trim().toLowerCase();
@@ -2750,7 +2759,7 @@
         if (area && item.area !== area) return false;
         if (type && item.type !== type) return false;
         if (!q) return true;
-        const hay = `${item.area} ${item.building} ${item.type} ${item.phone} ${item.memo}`.toLowerCase();
+        const hay = `${item.area} ${item.building} ${item.type} ${item.phone} ${item.address || ""} ${item.memo}`.toLowerCase();
         return hay.includes(q);
       });
 
@@ -2763,6 +2772,7 @@
 
       listEl.innerHTML = filtered.map((item) => {
         const tel = sanitizeTel(item.phone);
+        const maps = buildMapLinks(item);
         const badgeClass = item.type === "방재실" ? "badge disaster" : "badge";
         const badgeHtml = item.type ? `<span class="${badgeClass}">${escapeHtml(item.type)}</span>` : "";
         const photos = Array.isArray(item.photos) ? item.photos : [];
@@ -2776,14 +2786,17 @@
                 <div class="area">${escapeHtml(item.area || "미분류")}</div>
                 <div class="title">${escapeHtml(item.building)}</div>
               </div>
-              <span class="${badgeClass}">${escapeHtml(item.type)}</span>
+              ${badgeHtml}
             </div>
             <div class="phone">${escapeHtml(item.phone)}</div>
+            ${item.address ? `<div class="addr">${escapeHtml(item.address)}</div>` : ""}
             ${item.memo ? `<div class="memo">${escapeHtml(item.memo)}</div>` : ""}
             ${thumbsHtml}
             <div class="meta">최종 확인/수정: ${escapeHtml(item.updatedAt || "-")}${photos.length ? ` · 사진 ${photos.length}장` : ""}</div>
             <div class="actions">
               ${tel ? `<a class="btn-call" href="tel:${tel}">전화 걸기</a>` : ""}
+              <a class="btn-map-kakao" href="${maps.kakao}" target="_blank" rel="noopener">카카오맵</a>
+              <a class="btn-map-naver" href="${maps.naver}" target="_blank" rel="noopener">네이버맵</a>
               <button class="btn-sm btn-ghost" onclick="copyPhone('${escapeHtml(item.phone)}')">번호 복사</button>
               <button class="btn-sm btn-ghost" onclick="openPhotoModal('${item.id}')">사진</button>
               <button class="btn-sm btn-ghost" onclick="openEdit('${item.id}')">수정</button>
