@@ -2776,8 +2776,8 @@
       if (areas.includes(current)) areaFilterEl.value = current;
     }
 
-    function buildMapLinks(item) {
-      const query = [item.address, item.building, item.area].filter(Boolean).join(" ").trim();
+   function buildMapLinks(item) {
+      const query = (item.address || item.building || item.area || "").trim();
       const encoded = encodeURIComponent(query);
       return {
         kakao: `https://map.kakao.com/?q=${encoded}`,
@@ -2789,11 +2789,10 @@ window.openMapPicker = function (id) {
       const item = items.find((x) => String(x.id) === String(id));
       if (!item) return;
 
-      const query = [item.address, item.building, item.area].filter(Boolean).join(" ").trim();
+      const query = (item.address || item.building || item.area || "").trim();
       const encoded = encodeURIComponent(query);
       const kakaoUrl = `https://map.kakao.com/?q=${encoded}`;
       const naverUrl = `https://m.map.naver.com/search2/search.naver?query=${encoded}`;
-
       const old = document.getElementById("mapPickerOverlay");
       if (old) old.remove();
 
