@@ -2739,7 +2739,7 @@
       };
     }
 
-    function render() {
+  function render() {
       refreshAreaOptions();
       const q = qEl.value.trim().toLowerCase();
       const area = areaFilterEl.value;
@@ -2785,8 +2785,7 @@
             <div class="meta">최종 확인/수정: ${escapeHtml(item.updatedAt || "-")}${photos.length ? ` · 사진 ${photos.length}장` : ""}</div>
             <div class="actions">
               ${tel ? `<a class="btn-call" href="tel:${tel}">전화 걸기</a>` : ""}
-              <a class="btn-map-kakao" href="${maps.kakao}" target="_blank" rel="noopener">카카오맵</a>
-              <a class="btn-map-naver" href="${maps.naver}" target="_blank" rel="noopener">네이버맵</a>
+              <a class="btn-map" href="${maps.kakao}" target="_blank" rel="noopener">길찾기</a>
               <button class="btn-sm btn-ghost" onclick="copyPhone('${escapeHtml(item.phone)}')">번호 복사</button>
               <button class="btn-sm btn-ghost" onclick="openPhotoModal('${item.id}')">사진</button>
               <button class="btn-sm btn-ghost" onclick="openEdit('${item.id}')">수정</button>
